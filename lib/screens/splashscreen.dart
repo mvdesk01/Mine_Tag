@@ -203,15 +203,21 @@ class _Splashscreenstate extends State<Splashscreen>{
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // backgroundColor: C,
-    body: Center(
-      child: Icon(
-        Icons.person,
-        size: 100,
-        color: Colors.black,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage(
+              "assets/background.png",
+            ),
+            fit: BoxFit.cover,
+          ),
+        ),
       ),
-    ),
     );
   }
+
 
 }

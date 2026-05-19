@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mine_tags/screens/paymentscreen.dart';
 import 'package:mine_tags/screens/qrscanner.dart';
@@ -23,6 +24,9 @@ class _RegisterScreenState extends State<Registrationscreen> {
   final String dummyVehicle = "JH123456";
   final String dummyMobile = "8340682181";
 
+  double? latitude;
+  double? longitude;
+
   bool showQrSection = false;
 
   List<File?> images = [null, null, null];
@@ -38,6 +42,8 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
     vehicleController.addListener(checkValidation);
     mobileController.addListener(checkValidation);
+
+    getCurrentLocation();
   }
 
   void checkValidation() {
@@ -48,6 +54,56 @@ class _RegisterScreenState extends State<Registrationscreen> {
     setState(() {
       showQrSection = isMatched;
     });
+  }
+  Future<void> getCurrentLocation() async {
+
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Check if location service is enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+    if (!serviceEnabled) {
+      showMessage("Please enable location services");
+      return;
+    }
+
+    // Check permission
+    permission = await Geolocator.checkPermission();
+
+    // Ask permission
+    if (permission == LocationPermission.denied) {
+
+      permission = await Geolocator.requestPermission();
+
+      if (permission == LocationPermission.denied) {
+        showMessage("Location permission denied");
+        return;
+      }
+    }
+
+    // Permanently denied
+    if (permission == LocationPermission.deniedForever) {
+      showMessage(
+        "Location permission permanently denied",
+      );
+      return;
+    }
+
+    // Get current position
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    setState(() {
+
+      latitude = position.latitude;
+      longitude = position.longitude;
+
+    });
+
+    print("Latitude: $latitude");
+    print("Longitude: $longitude");
   }
 
   Future<void> showImagePickerOptions(int index) async {

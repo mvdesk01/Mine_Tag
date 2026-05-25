@@ -3,14 +3,18 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:mine_tags/screens/splashscreen.dart';
 import 'package:mine_tags/service/internet_provider.dart';
+import 'package:mine_tags/service/internet_service.dart';
+import 'package:mine_tags/service/session_manager.dart';
 import 'package:provider/provider.dart';
 
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
 
+  await initialize();
   HttpOverrides.global = MyHttpOverrides();
   runApp(
     MultiProvider(
@@ -23,13 +27,46 @@ void main() {
   //runApp(const MyApp());
 }
 
+Future<void> initialize() async {
+  await SessionManager().init();
+
+}
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
   State<MyApp> createState()=> _MyAppstate();
 }
 
-class _MyAppstate extends State<MyApp>{
+  class _MyAppstate extends State<MyApp>{
+
+    @override
+    void initState() {
+
+      super.initState();
+
+      // WidgetsBinding.instance
+      //     .addPostFrameCallback((_) {
+      //
+      //   // ===================================
+      //   // START INTERNET LISTENER
+      //   // ===================================
+      //
+      //   // InternetService()
+      //   //     .startListening(context);
+      //
+      //   // ===================================
+      //   // CHECK INTERNET ON APP START
+      //   // ===================================
+      //
+      //   // InternetService()
+      //   //     .checkInternetAndProceed(
+      //   //     context);
+      //
+      //   print(
+      //       "INTERNET SERVICE STARTED");
+      // });
+    }
 
   // This widget is the root of your application.
   @override

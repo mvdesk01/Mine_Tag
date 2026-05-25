@@ -1,11 +1,12 @@
 import 'dart:async';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:mine_tags/screens/registrationscreen.dart';
 import 'package:mine_tags/service/internet_provider.dart';
+import 'package:mine_tags/service/internet_service.dart';
 import 'package:mine_tags/service/session_manager.dart';
+import 'package:mine_tags/service/sync_manager.dart';
 import 'package:provider/provider.dart';
 
 import 'loginscreen.dart';
@@ -25,50 +26,118 @@ class _Splashscreenstate extends State<Splashscreen>{
   Timer? _splashTimer;
   Timer? _initialTimeoutTimer;
 
-  void initState(){
+  @override
+  // void initState() {
+  //
+  //   super.initState();
+  //
+  //   WidgetsBinding.instance
+  //       .addPostFrameCallback((_) {
+  //
+  //     InternetService()
+  //         .checkInternetAndProceed(
+  //         context);
+  //   });
+  //
+  //   Future.delayed(
+  //     const Duration(milliseconds: 500),
+  //         () {
+  //
+  //       if (mounted) {
+  //
+  //         _checkInitialInternet();
+  //       }
+  //     },
+  //   );
+  // }
+  @override
+  void initState() {
+
     super.initState();
 
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) _checkInitialInternet();
-    });
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) {
 
+      // ===================================
+      // START INTERNET LISTENER
+      // ===================================
 
-    _splashTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted) return;
+      InternetService()
+          .startListening();
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => LoginScreen(),
-        ),
+      unawaited(
+
+        SyncManager
+            .startBackgroundSync(),
       );
+
+      // ===================================
+      // CHECK INTERNET IMMEDIATELY
+      // ===================================
+
+      InternetService()
+          .checkInternetAndProceed(
+          context);
     });
+
+    Future.delayed(
+      const Duration(milliseconds: 100),
+          () {
+
+        if (mounted) {
+
+          _checkInitialInternet();
+        }
+      },
+    );
   }
 
 
+  // Future<void> _checkInitialInternet() async {
+  //   final hasConnection = await InternetConnectionChecker.instance.hasConnection;
+  //
+  //   if (!mounted) return;
+  //
+  //   setState(() {
+  //     _hasInitialInternet = hasConnection;
+  //   });
+  //
+  //   final internetProvider = context.read<InternetProvider>();
+  //   internetProvider.setInternetStatus(hasConnection);
+  //
+  //   if (hasConnection) {
+  //     _startSplashNavigationTimer();
+  //   } else {
+  //     // 🔥 SHOW GLOBAL DIALOG ON SPLASH
+  //     //NetworkListener.showGlobalDialog();
+  //
+  //     // Continue your existing logic (unchanged)
+  //     _waitForInternetOrTimeout();
+  //   }
+  // }
   Future<void> _checkInitialInternet() async {
-    final hasConnection = await InternetConnectionChecker.instance.hasConnection;
+
+    final hasConnection =
+    await InternetConnectionChecker
+        .instance
+        .hasConnection;
 
     if (!mounted) return;
 
-    setState(() {
-      _hasInitialInternet = hasConnection;
-    });
+    // ===================================
+    // JUST UPDATE PROVIDER
+    // ===================================
 
-    final internetProvider = context.read<InternetProvider>();
-    internetProvider.setInternetStatus(hasConnection);
+    context
+        .read<InternetProvider>()
+        .setInternetStatus(hasConnection);
 
-    if (hasConnection) {
-      _startSplashNavigationTimer();
-    } else {
-      // 🔥 SHOW GLOBAL DIALOG ON SPLASH
-      //NetworkListener.showGlobalDialog();
+    // ===================================
+    // NEVER WAIT FOR INTERNET
+    // ===================================
 
-      // Continue your existing logic (unchanged)
-      _waitForInternetOrTimeout();
-    }
+    _startSplashNavigationTimer();
   }
-
   void _waitForInternetOrTimeout() {
     final internetProvider = context.read<InternetProvider>();
     if (_internetListener == null) {
@@ -108,7 +177,7 @@ class _Splashscreenstate extends State<Splashscreen>{
     if (_splashTimer != null && _splashTimer!.isActive) return;
 
     // Wait for the remainder of splash (e.g., 2300ms)
-    _splashTimer = Timer(const Duration(milliseconds: 2300), () {
+    _splashTimer = Timer(const Duration(milliseconds: 1500), () {
       if (!mounted) return;
       // If we were waiting for internet earlier but internet got restored, proceed.
       _proceedAfterSplash();
@@ -117,16 +186,10 @@ class _Splashscreenstate extends State<Splashscreen>{
 
   Future<void> _proceedAfterSplash() async {
     final internetProvider = context.read<InternetProvider>();
+    bool isLogin =
+    await SessionManager().isLoggedIn();
 
-    // 🔴 BLOCK navigation if NO internet
-    if (!internetProvider.hasInternet) {
-      // Navigator.of(context).pushReplacement(
-      //   MaterialPageRoute(builder: (_) => SplashScreenFirst()),
-      // );
-      return; // ⛔ DO NOT GO TO HOME
-    }
-
-    // existing logic (unchanged)
+        // existing logic (unchanged)
     if (_internetListener != null) {
       internetProvider.removeListener(_internetListener!);
       _internetListener = null;
@@ -151,11 +214,6 @@ class _Splashscreenstate extends State<Splashscreen>{
     //     );
     //   }
     // }
-
-   // else {
-    bool isLogin =
-    await SessionManager().isLoggedIn();
-
     if (isLogin) {
 
       Navigator.pushReplacement(

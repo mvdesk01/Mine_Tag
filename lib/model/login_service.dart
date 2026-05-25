@@ -18,7 +18,6 @@ class AuthApiService {
 
       final response = await _dio.post(
         'UserAuthentication',
-
         data: {
           "UserName": username,
           "Password": password,
@@ -29,27 +28,32 @@ class AuthApiService {
       print("LOGIN RESPONSE : ${response.data}");
 
       if (response.statusCode == 201) {
-
         final data = response.data;
 
-        // ===================================
-        // LOGIN FAILED
-        // ===================================
+        if (data is List && data.isNotEmpty) {
+          final firstItem = data[0];
 
-        if (data['OutMsg'] == null) {
+          print("FIRST ITEM : $firstItem");
+          // ===================================
+          // LOGIN FAILED
+          // ===================================
 
-          return null;
+          if (firstItem['OutMsg'] == null) {
+            return null;
+          }
+
+          // ===================================
+          // LOGIN SUCCESS
+          // ===================================
+
+          return UserModel(
+            userName: username,
+            password: password,
+            outMsg:
+            firstItem['OutMsg']
+                .toString(),
+          );
         }
-
-        // ===================================
-        // LOGIN SUCCESS
-        // ===================================
-
-        return UserModel(
-          userName: username,
-          password: password,
-          outMsg: data['OutMsg'],
-        );
       }
 
       return null;

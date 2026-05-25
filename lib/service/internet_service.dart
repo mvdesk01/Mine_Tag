@@ -3,83 +3,14 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:http/http.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:flutter/material.dart';
+import 'package:mine_tags/service/offline_sync_service.dart';
+import 'package:mine_tags/service/sync_manager.dart';
 import 'package:provider/provider.dart';
 
 import '../main.dart';
 import 'internet_provider.dart';
 //again
 
-/*
-class InternetService {
-  static final InternetService _instance = InternetService._internal();
-  factory InternetService() => _instance;
-  InternetService._internal();
-
-  final Connectivity _connectivity = Connectivity();
-  StreamSubscription? _subscription;
-
-  bool _dialogShown = false;
-
-  // void startListening(BuildContext context) {
-  //   _subscription ??=
-  //       _connectivity.onConnectivityChanged.listen((_) async {
-  //         bool hasInternet = await InternetConnectionChecker().hasConnection;
-  //
-  //         if (!hasInternet) {
-  //           _showDialog(context);
-  //         } else {
-  //           _dismissDialog(context);
-  //         }
-  //       });
-  // }
-  void startListening(BuildContext context) {
-    _subscription ??=
-        _connectivity.onConnectivityChanged.listen((_) async {
-          bool hasInternet = await InternetConnectionChecker().hasConnection;
-
-          if (hasInternet) {
-            // 🔥 IMPORTANT: notify splash
-            context.read<InternetProvider>().setInternetStatus(true);
-
-            _dismissDialog(context);
-          } else {
-            // context.read<InternetProvider>().setInternetStatus(false);
-            _showDialog(context);
-          }
-        });
-  }
-
-
-  void _showDialog(BuildContext context) {
-    if (_dialogShown) return;
-    _dialogShown = true;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => NoInternetDialog(
-          onOkPressed: () {},
-          isChecking: false,
-        ),
-      ).then((_) => _dialogShown = false);
-    });
-  }
-
-  void _dismissDialog(BuildContext context) {
-    if (!_dialogShown) return;
-    if (Navigator.of(context, rootNavigator: true).canPop()) {
-      Navigator.of(context, rootNavigator: true).pop();
-    }
-    _dialogShown = false;
-  }
-
-  void stopListening() {
-    _subscription?.cancel();
-    _subscription = null;
-  }
-}
-*/
 
 class InternetService {
   static final InternetService _instance = InternetService._internal();
@@ -91,39 +22,220 @@ class InternetService {
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<List<ConnectivityResult>>? _subscription;
   bool _dialogShown = false;
-  bool _isSyncing = false; // ✅ Prevent duplicate syncs
 
   // void startListening(BuildContext context) {
-  //   _subscription = _connectivity.onConnectivityChanged.listen((result) async {
-  //     if (result != ConnectivityResult.none) {
-  //       // Small delay to stabilize connection
-  //       await Future.delayed(const Duration(seconds: 2));
-  //       bool hasInternet = await hasInternetAccess();
-  //       if (hasInternet) {
+  //   if (_subscription != null) return; // prevent duplicates
+  //
+  //   _subscription = _connectivity.onConnectivityChanged.listen((_) async {
+  //     final hasInternet = await hasInternetAccess();
+  //
+  //     //context.read<InternetProvider>().setInternetStatus(hasInternet);
+  //     if (!context.mounted) return;
+  //
+  //     context.read<InternetProvider>().setInternetStatus(hasInternet);
+  //
+  //     if (hasInternet) {
+  //
+  //       // ===================================
+  //       // DISMISS INTERNET DIALOG
+  //       // ===================================
+  //
+  //       if (context.mounted) {
   //         _dismissDialog(context);
-  //         // await _syncDataOnce(); // ✅ Controlled sync execution
-  //       } else {
+  //       }
+  //       // ===================================
+  //       // AUTO SYNC OFFLINE DATA
+  //       // ===================================
+  //
+  //       await OfflineSyncService
+  //           .syncPendingData();
+  //
+  //     } else {
+  //
+  //       if (context.mounted) {
   //         showNoInternetDialog(context);
   //       }
-  //     } else {
-  //       showNoInternetDialog(context);
   //     }
   //   });
   // }
+///working with context
+/*
   void startListening(BuildContext context) {
-    if (_subscription != null) return; // prevent duplicates
 
-    _subscription = _connectivity.onConnectivityChanged.listen((_) async {
-      final hasInternet = await hasInternetAccess();
+    if (_subscription != null) return;
 
-      context.read<InternetProvider>().setInternetStatus(hasInternet);
+    _subscription =
+        _connectivity.onConnectivityChanged.listen((_) async {
 
-      if (hasInternet) {
-        _dismissDialog(context);
-      } else {
-        showNoInternetDialog(context);
-      }
-    });
+          print("CONNECTIVITY CHANGED");
+
+          // wait little for DNS/mobile data
+          await Future.delayed(
+            const Duration(seconds: 2),
+          );
+
+          final hasInternet =
+          await hasInternetAccess();
+
+          print("HAS INTERNET : $hasInternet");
+
+          if (!context.mounted) return;
+
+          context
+              .read<InternetProvider>()
+              .setInternetStatus(hasInternet);
+
+          if (hasInternet) {
+
+            print("INTERNET RESTORED");
+
+            if (context.mounted) {
+              _dismissDialog(context);
+            }
+
+            // ===================================
+            // FORCE SYNC
+            // ===================================
+
+            await OfflineSyncService
+                .syncPendingData();
+
+          } else {
+
+            print("NO INTERNET");
+
+            if (context.mounted) {
+              showNoInternetDialog(context);
+            }
+          }
+        });
+  }
+*/
+
+  // void startListening() {
+  //
+  //   if (_subscription != null) return;
+  //
+  //   _subscription =
+  //       _connectivity.onConnectivityChanged.listen((_) async {
+  //
+  //         print("CONNECTIVITY CHANGED");
+  //
+  //         await Future.delayed(
+  //           const Duration(seconds: 2),
+  //         );
+  //
+  //         final hasInternet =
+  //         await hasInternetAccess();
+  //
+  //         print("HAS INTERNET : $hasInternet");
+  //
+  //         // ===================================
+  //         // GET SAFE GLOBAL CONTEXT
+  //         // ===================================
+  //
+  //         final context =
+  //             appNavigatorKey.currentContext;
+  //
+  //         if (context == null) {
+  //
+  //           print("GLOBAL CONTEXT NULL");
+  //
+  //           return;
+  //         }
+  //
+  //         context
+  //             .read<InternetProvider>()
+  //             .setInternetStatus(hasInternet);
+  //
+  //         if (hasInternet) {
+  //
+  //           print("INTERNET RESTORED");
+  //
+  //           _dismissDialog(context);
+  //
+  //           // ===================================
+  //           // AUTO SYNC
+  //           // ===================================
+  //
+  //           await OfflineSyncService
+  //               .syncPendingData();
+  //
+  //         } else {
+  //
+  //           print("NO INTERNET");
+  //
+  //           showNoInternetDialog(context);
+  //         }
+  //       });
+  // }
+
+  void startListening() {
+
+    if (_subscription != null) return;
+
+    _subscription =
+        _connectivity.onConnectivityChanged.listen((_) async {
+
+          try {
+
+            print("CONNECTIVITY CHANGED");
+
+            await Future.delayed(
+              const Duration(seconds: 2),
+            );
+
+            final hasInternet =
+            await hasInternetAccess();
+
+            print("HAS INTERNET : $hasInternet");
+
+            // ===================================
+            // SAFE GLOBAL CONTEXT
+            // ===================================
+
+            final context =
+                appNavigatorKey.currentContext;
+
+            if (context == null) {
+
+              print("GLOBAL CONTEXT NULL");
+
+              return;
+            }
+
+            // ===================================
+            // INTERNET RESTORED
+            // ===================================
+
+            if (hasInternet) {
+
+              print("INTERNET RESTORED");
+
+              _dismissDialog(context);
+
+              print("CALLING SYNC");
+              //
+              // await OfflineSyncService
+              //     .syncPendingData();
+              unawaited(
+
+                SyncManager.startBackgroundSync(),
+              );
+
+            } else {
+
+              print("NO INTERNET");
+
+              showNoInternetDialog(context);
+            }
+
+          } catch (e) {
+
+            print(
+                "LISTENER ERROR : $e");
+          }
+        });
   }
   ///new change if required
   // void startListening(BuildContext context) {
@@ -143,18 +255,53 @@ class InternetService {
   // }
 
 
-  Future<void> checkInternetAndProceed(BuildContext context) async {
+  // Future<void> checkInternetAndProceed(BuildContext context) async {
+  //   try {
+  //     bool hasInternet = await hasInternetAccess();
+  //     if (!hasInternet) {
+  //       print("else: no internet");
+  //       showNoInternetDialog(context);
+  //     } else {
+  //       return;
+  //     }
+  //   } catch (e) {
+  //     debugPrint("Error checking internet: $e");
+  //     startListening(); // Restart listener if an error occurs
+  //   }
+  // }
+  Future<void> checkInternetAndProceed(
+      BuildContext context) async {
+
     try {
-      bool hasInternet = await hasInternetAccess();
+
+      bool hasInternet =
+      await hasInternetAccess();
+
+      print(
+          "INITIAL INTERNET : $hasInternet");
+
       if (!hasInternet) {
-        print("else: no internet");
+
         showNoInternetDialog(context);
+
       } else {
-        return;
+
+
+        // await OfflineSyncService
+        //     .syncPendingData();
+        unawaited(
+
+          SyncManager.startBackgroundSync(),
+        );
       }
+
     } catch (e) {
-      debugPrint("Error checking internet: $e");
-      startListening(context); // Restart listener if an error occurs
+
+      debugPrint(
+        "Error checking internet: $e",
+      );
+
+      startListening();
     }
   }
 
@@ -214,30 +361,138 @@ class InternetService {
                       style: TextStyle(fontSize: 16, color: Colors.black87),
                     ),
                     const SizedBox(height: 20),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.lightBlueAccent,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 30, vertical: 10),
-                      ),
-                      onPressed: () async {
-                        bool hasInternet = await hasInternetAccess();
-                        if (hasInternet) {
-                          if (Navigator.of(context).canPop()) {
-                            Navigator.pop(context);
-                          }
-                          await Future.delayed(const Duration(
-                              milliseconds: 500));
-                          // await _syncDataOnce();
-                          //startListening(context);
-                        } else {
-                          showNoInternetDialog(context);
-                        }
-                      },
-                      child: const Text("Retry",
-                          style: TextStyle(color: Colors.white, fontSize: 16)),
+                    Row(
+
+                      mainAxisAlignment:
+                      MainAxisAlignment.spaceEvenly,
+
+                      children: [
+
+                        // ===================================
+                        // CONTINUE OFFLINE
+                        // ===================================
+
+                        ElevatedButton(
+
+                          style:
+                          ElevatedButton.styleFrom(
+
+                            backgroundColor:
+                            Colors.black,
+
+                            shape:
+                            RoundedRectangleBorder(
+
+                              borderRadius:
+                              BorderRadius.circular(12),
+                            ),
+
+                            padding:
+                            const EdgeInsets.symmetric(
+
+                              horizontal: 18,
+                              vertical: 10,
+                            ),
+                          ),
+
+                          onPressed: () {
+
+                            Navigator.pop(dialogContext);
+
+                            _dialogShown = false;
+
+                            // =================================
+                            // CONTINUE APP OFFLINE
+                            // =================================
+
+                            context
+                                .read<InternetProvider>()
+                                .setInternetStatus(false);
+                          },
+
+                          child: const Text(
+
+                            "Continue Offline",
+
+                            style: TextStyle(
+
+                              color: Colors.white,
+
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+
+                        // ===================================
+                        // RETRY INTERNET
+                        // ===================================
+
+                        ElevatedButton(
+
+                          style:
+                          ElevatedButton.styleFrom(
+
+                            backgroundColor:
+                            Colors.redAccent,
+
+                            shape:
+                            RoundedRectangleBorder(
+
+                              borderRadius:
+                              BorderRadius.circular(12),
+                            ),
+
+                            padding:
+                            const EdgeInsets.symmetric(
+
+                              horizontal: 25,
+                              vertical: 10,
+                            ),
+                          ),
+
+                          onPressed: () async {
+
+                            bool hasInternet =
+                            await hasInternetAccess();
+
+                            if (hasInternet) {
+
+                              Navigator.pop(dialogContext);
+
+                              _dialogShown = false;
+
+                              context
+                                  .read<InternetProvider>()
+                                  .setInternetStatus(true);
+
+                            } else {
+
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(
+
+                                const SnackBar(
+
+                                  content: Text(
+                                    "Still no internet",
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+
+                          child: const Text(
+
+                            "Retry",
+
+                            style: TextStyle(
+
+                              color: Colors.white,
+
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -255,7 +510,13 @@ class InternetService {
     }
   }
 
+  // void stopListening() {
+  //   _subscription?.cancel();
+  // }
   void stopListening() {
+
     _subscription?.cancel();
+
+    _subscription = null;
   }
 }

@@ -8,19 +8,15 @@ class SyncManager {
   // PENDING COUNT
   // =====================================
 
-  static ValueNotifier<int>
-  pendingCountNotifier = ValueNotifier<int>(0);
+  static ValueNotifier<int>pendingCountNotifier = ValueNotifier<int>(0);
 
   // =====================================
   // SYNCING STATE
   // =====================================
 
-  static ValueNotifier<bool>
-  syncingNotifier = ValueNotifier<bool>(false);
+  static ValueNotifier<bool>syncingNotifier = ValueNotifier<bool>(false);
 
-  static ValueNotifier<int>
-  dashboardRefreshNotifier =
-  ValueNotifier<int>(0);
+  static ValueNotifier<int>dashboardRefreshNotifier = ValueNotifier<int>(0);
 
   // =====================================
   // UPDATE COUNT

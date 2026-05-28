@@ -49,7 +49,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
   _repository =
   VehicleRegistrationRepository();
 
-  String selectedPayment = "";
+  String selectedMethod = "";
 
   bool isLoading = false;
 
@@ -120,7 +120,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
 
     String locationid = SessionManager().locationId.toString();
 
-    if (selectedPayment.isEmpty) {
+    if (selectedMethod.isEmpty) {
 
       Fluttertoast.showToast(
         msg: "Please select payment method",
@@ -147,7 +147,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
       // ====================================
 
       String transactionId =
-      selectedPayment == "Cash"
+      selectedMethod == "Cash"
           ? "CASH"
           : "ONLINE_TXN_ID";
 
@@ -277,14 +277,14 @@ class _PaymentscreenState extends State<PaymentScreen> {
   }) {
 
     bool isSelected =
-        selectedPayment == title;
+        selectedMethod == title;
 
     return GestureDetector(
 
       onTap: () {
 
         setState(() {
-          selectedPayment = title;
+          selectedMethod = title;
         });
       },
 
@@ -417,7 +417,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
 
   Widget paymentInfoBox() {
 
-    if (selectedPayment.isEmpty) {
+    if (selectedMethod.isEmpty) {
 
       return const SizedBox();
     }
@@ -457,7 +457,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
 
           const SizedBox(height: 14),
 
-          if (selectedPayment == "Cash")
+          if (selectedMethod == "Cash")
 
             const Text(
 
@@ -469,7 +469,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
               ),
             ),
 
-          if (selectedPayment == "Online")
+          if (selectedMethod == "Online")
 
             const Text(
 
@@ -665,9 +665,8 @@ class _PaymentscreenState extends State<PaymentScreen> {
   _repository =
   VehicleRegistrationRepository();
 
-  String selectedPayment = "";
-
   bool isLoading = false;
+  String selectedMethod = "Cash"; // Default selection: 'Cash' or 'Online'
 
   void showSuccessDialog(String message) {
     showDialog(
@@ -728,7 +727,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
   Future<void> submitRegistration() async {
     String locationid = SessionManager().locationId.toString();
 
-    if (selectedPayment.isEmpty) {
+    if (selectedMethod.isEmpty) {
       Fluttertoast.showToast(
         msg: "Please select payment method",
       );
@@ -743,7 +742,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
       String? username = await SessionManager().getUsername();
 
       String transactionId =
-      selectedPayment == "Cash"
+      selectedMethod == "Cash"
           ? "CASH"
           : "ONLINE_TXN_ID";
 
@@ -807,12 +806,12 @@ class _PaymentscreenState extends State<PaymentScreen> {
     required String subtitle,
     required IconData icon,
   }) {
-    bool isSelected = selectedPayment == title;
+    bool isSelected = selectedMethod == title;
 
     return GestureDetector(
       onTap: () {
         setState(() {
-          selectedPayment = title;
+          selectedMethod = title;
         });
       },
       child: AnimatedContainer(
@@ -887,7 +886,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
   }
 
   Widget paymentInfoBox() {
-    if (selectedPayment.isEmpty) {
+    if (selectedMethod.isEmpty) {
       return const SizedBox();
     }
 
@@ -919,7 +918,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            selectedPayment == "Cash"
+            selectedMethod == "Cash"
                 ? "Amount needs to be deposited at counter.\n\nTotal Payable: ₹130"
                 : "Online payment amount is ₹130.\n\nPayment gateway integration will be added later.",
             style: TextStyle(
@@ -975,12 +974,121 @@ class _PaymentscreenState extends State<PaymentScreen> {
           // ==========================================
           // PERSISTENT FLOATING TRANSACTION CARD
           // ==========================================
+          // SafeArea(
+          //   child: LayoutBuilder(
+          //     builder: (context, constraints) {
+          //       return SingleChildScrollView(
+          //         physics: const ClampingScrollPhysics(),
+          //         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          //         child: ConstrainedBox(
+          //           constraints: BoxConstraints(
+          //             minHeight: constraints.maxHeight - 20,
+          //           ),
+          //           child: IntrinsicHeight(
+          //             child: Column(
+          //               crossAxisAlignment: CrossAxisAlignment.stretch,
+          //               children: [
+          //                 const SizedBox(height: 10),
+          //                 Card(
+          //                   color: Colors.white,
+          //                   elevation: 4,
+          //                   shadowColor: Colors.black.withOpacity(0.12),
+          //                   shape: RoundedRectangleBorder(
+          //                     borderRadius: BorderRadius.circular(24),
+          //                   ),
+          //                   child: Padding(
+          //                     padding: const EdgeInsets.all(24.0),
+          //                     child: Column(
+          //                       crossAxisAlignment: CrossAxisAlignment.start,
+          //                       children: [
+          //                         const Text(
+          //                           "Choose Method",
+          //                           style: TextStyle(
+          //                             fontSize: 16,
+          //                             fontWeight: FontWeight.w700,
+          //                             color: Color(0xFF1E293B),
+          //                             letterSpacing: 0.2,
+          //                           ),
+          //                         ),
+          //                         const SizedBox(height: 4),
+          //                         Text(
+          //                           "Select your preferred settlement layout channel",
+          //                           style: TextStyle(
+          //                             color: Colors.grey.shade500,
+          //                             fontSize: 13,
+          //                           ),
+          //                         ),
+          //                         const SizedBox(height: 24),
+          //
+          //
+          //                         paymentCard(
+          //                           title: "Cash",
+          //                           subtitle: "Pay directly at registration counter",
+          //                           icon: Icons.payments_outlined,
+          //                         ),
+          //
+          //                         paymentCard(
+          //                           title: "Online",
+          //                           subtitle: "Pay securely using online gateway",
+          //                           icon: Icons.account_balance_wallet_outlined,
+          //                         ),
+          //
+          //                         const SizedBox(height: 8),
+          //                         paymentInfoBox(),
+          //                       ],
+          //                     ),
+          //                   ),
+          //                 ),
+          //                 const Spacer(),
+          //                 const SizedBox(height: 24),
+          //
+          //                 // Final submission pipeline invocation button
+          //                 SizedBox(
+          //                   width: double.infinity,
+          //                   height: 52,
+          //                   child: ElevatedButton(
+          //                     style: ElevatedButton.styleFrom(
+          //                       elevation: 0,
+          //                       backgroundColor: MyColors.primaryColor,
+          //                       foregroundColor: Colors.white,
+          //                       shape: RoundedRectangleBorder(
+          //                         borderRadius: BorderRadius.circular(14),
+          //                       ),
+          //                     ),
+          //                     onPressed: isLoading ? null : submitRegistration,
+          //                     child: isLoading
+          //                         ? const SizedBox(
+          //                       height: 22,
+          //                       width: 22,
+          //                       child: CircularProgressIndicator(
+          //                         color: Colors.white,
+          //                         strokeWidth: 2.5,
+          //                       ),
+          //                     )
+          //                         : const Text(
+          //                       "Submit Registration",
+          //                       style: TextStyle(
+          //                         fontSize: 16,
+          //                         fontWeight: FontWeight.w700,
+          //                       ),
+          //                     ),
+          //                   ),
+          //                 ),
+          //                 const SizedBox(height: 14),
+          //               ],
+          //             ),
+          //           ),
+          //         ),
+          //       );
+          //     },
+          //   ),
+          // ),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight - 20,
@@ -992,13 +1100,16 @@ class _PaymentscreenState extends State<PaymentScreen> {
                           const SizedBox(height: 10),
                           Card(
                             color: Colors.white,
-                            elevation: 4,
-                            shadowColor: Colors.black.withOpacity(0.12),
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(24),
+                              borderRadius: BorderRadius.circular(16),
+                              side: const BorderSide(
+                                color: Color(0xFFE2E8F0),
+                                width: 1,
+                              ),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.all(24.0),
+                              padding: const EdgeInsets.all(16.0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1019,22 +1130,131 @@ class _PaymentscreenState extends State<PaymentScreen> {
                                       fontSize: 13,
                                     ),
                                   ),
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: 20),
 
+                                  // SIDE BY SIDE SQUARE BOXES WITH SUBTITLES
+                                  Row(
+                                    children: [
+                                      // CASH CARD
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              selectedMethod = "Cash";
+                                            });
+                                          },
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: Container(
+                                            height: 135, // Slightly increased height to accommodate subtitles nicely
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                                            decoration: BoxDecoration(
+                                              color: selectedMethod == "Cash"
+                                                  ? MyColors.primaryColor.withOpacity(0.05)
+                                                  : Colors.white,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: selectedMethod == "Cash"
+                                                    ? MyColors.primaryColor
+                                                    : const Color(0xFFE2E8F0), // Fixed color instance
+                                                width: selectedMethod == "Cash" ? 1.8 : 1,
+                                              ),
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.payments_outlined,
+                                                  color: selectedMethod == "Cash"
+                                                      ? MyColors.primaryColor
+                                                      : Colors.grey.shade600,
+                                                  size: 26,
+                                                ),
+                                                const SizedBox(height: 8),
+                                                const Text(
+                                                  "Cash",
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Color(0xFF1E293B),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  "Pay directly at registration counter",
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: Colors.grey.shade500,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
 
-                                  paymentCard(
-                                    title: "Cash",
-                                    subtitle: "Pay directly at registration counter",
-                                    icon: Icons.payments_outlined,
+                                      // ONLINE CARD
+                                      Expanded(
+                                        child: InkWell(
+                                          onTap: () {
+                                            setState(() {
+                                              selectedMethod = "Online";
+                                            });
+                                          },
+                                          borderRadius: BorderRadius.circular(12),
+                                          child: Container(
+                                            height: 135, // Balanced matching height
+                                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                                            decoration: BoxDecoration(
+                                              color: selectedMethod == "Online"
+                                                  ? MyColors.primaryColor.withOpacity(0.05)
+                                                  : Colors.white,
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: selectedMethod == "Online"
+                                                    ? MyColors.primaryColor
+                                                    : const Color(0xFFE2E8F0), // Fixed color instance
+                                                width: selectedMethod == "Online" ? 1.8 : 1,
+                                              ),
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.account_balance_wallet_outlined,
+                                                  color: selectedMethod == "Online"
+                                                      ? MyColors.primaryColor
+                                                      : Colors.grey.shade600,
+                                                  size: 26,
+                                                ),
+                                                const SizedBox(height: 8),
+                                                const Text(
+                                                  "Online / UPI",
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Color(0xFF1E293B),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  "Pay securely using online gateway",
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: Colors.grey.shade500,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
 
-                                  paymentCard(
-                                    title: "Online",
-                                    subtitle: "Pay securely using online gateway",
-                                    icon: Icons.account_balance_wallet_outlined,
-                                  ),
-
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 16),
                                   paymentInfoBox(),
                                 ],
                               ),
@@ -1043,39 +1263,42 @@ class _PaymentscreenState extends State<PaymentScreen> {
                           const Spacer(),
                           const SizedBox(height: 24),
 
-                          // Final submission pipeline invocation button
+                          // DYNAMIC SUBMISSION BUTTON
                           SizedBox(
                             width: double.infinity,
-                            height: 52,
+                            height: 50,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
                                 elevation: 0,
                                 backgroundColor: MyColors.primaryColor,
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
                               onPressed: isLoading ? null : submitRegistration,
                               child: isLoading
                                   ? const SizedBox(
-                                height: 22,
-                                width: 22,
+                                height: 20,
+                                width: 20,
                                 child: CircularProgressIndicator(
                                   color: Colors.white,
                                   strokeWidth: 2.5,
                                 ),
                               )
-                                  : const Text(
-                                "Submit Registration",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
+                                  : Text(
+                                selectedMethod == "Cash"
+                                    ? "Submit Registration"
+                                    : "Continue for Payment",
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 10),
                         ],
                       ),
                     ),

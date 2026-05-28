@@ -56,17 +56,13 @@ class OfflineSyncService {
         if (response != null) {
           print("API RESPONSE : ${response?.outMsg}");
 
-          print(
-              "SYNC SUCCESS");
+          print("SYNC SUCCESS");
           if (item.transactionID == "CASH") {
 
-            // await SmsService
-            //     .sendRegistrationSms(
-            //
-            //   mobileNo: item.mobileNo,
-            //
-            //   vehicleNo: item.vehicleNo,
-            // );
+            await SmsService.sendConfirmationSMS(
+              mobileNo: item.mobileNo,
+              vehicleNo: item.vehicleNo,
+            );
           }
 
           await localService.markAsSynced(

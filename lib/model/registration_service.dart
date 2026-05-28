@@ -343,13 +343,11 @@ class VehicleRegistrationApiService {
         // IF API RETURNS LIST
         // =================================
 
-        if (data is List &&
-            data.isNotEmpty) {
+        if (data is List && data.isNotEmpty) {
 
           final firstItem = data[0];
 
-          print(
-              "FIRST ITEM : $firstItem");
+          print("FIRST ITEM : $firstItem");
 
           return VehicleRegistrationModel(
 

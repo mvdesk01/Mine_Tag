@@ -58,22 +58,12 @@ class _Splashscreenstate extends State<Splashscreen>{
     WidgetsBinding.instance
         .addPostFrameCallback((_) {
 
-      // ===================================
-      // START INTERNET LISTENER
-      // ===================================
-
-      InternetService()
-          .startListening();
+      InternetService().startListening();
 
       unawaited(
 
-        SyncManager
-            .startBackgroundSync(),
+        SyncManager.startBackgroundSync(),
       );
-
-      // ===================================
-      // CHECK INTERNET IMMEDIATELY
-      // ===================================
 
       InternetService()
           .checkInternetAndProceed(
@@ -124,17 +114,7 @@ class _Splashscreenstate extends State<Splashscreen>{
 
     if (!mounted) return;
 
-    // ===================================
-    // JUST UPDATE PROVIDER
-    // ===================================
-
-    context
-        .read<InternetProvider>()
-        .setInternetStatus(hasConnection);
-
-    // ===================================
-    // NEVER WAIT FOR INTERNET
-    // ===================================
+    context.read<InternetProvider>().setInternetStatus(hasConnection);
 
     _startSplashNavigationTimer();
   }
@@ -264,7 +244,6 @@ class _Splashscreenstate extends State<Splashscreen>{
       body: Container(
         width: double.infinity,
         height: double.infinity,
-
         decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage(
@@ -273,6 +252,19 @@ class _Splashscreenstate extends State<Splashscreen>{
             fit: BoxFit.cover,
           ),
         ),
+          // child: Container(
+          //   // Softer overlay gradient making sure input forms stand out clearly
+          //   decoration: BoxDecoration(
+          //     gradient: LinearGradient(
+          //       begin: Alignment.topCenter,
+          //       end: Alignment.bottomCenter,
+          //       colors: [
+          //         Colors.white.withOpacity(0.85),
+          //         Colors.white.withOpacity(0.95),
+          //       ],
+          //     ),
+          //   ),
+          // )
       ),
     );
   }

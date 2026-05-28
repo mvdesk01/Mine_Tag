@@ -43,16 +43,15 @@ class VehicleRegistrationRepository {
 
         if (response != null) {
 
-          // if (model.transactionID == "CASH") {
-          //
-          //   // await SmsService
-          //   //     .sendRegistrationSms(
-          //   //
-          //   //   mobileNo: model.mobileNo,
-          //   //
-          //   //   vehicleNo: model.vehicleNo,
-          //   // );
-          // }
+          if (model.transactionID == "CASH") {
+
+            await SmsService.sendConfirmationSMS(
+
+              mobileNo: model.mobileNo,
+
+              vehicleNo: model.vehicleNo,
+            );
+          }
 
           return response.outMsg ??
               "SUCCESS";

@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
@@ -1242,11 +1243,15 @@ class _RegisterScreenState extends State<Registrationscreen> {
   List<File> compressedImages = [];
   final Color darkText = const Color(0xFF1E293B);
   String totalCount = "0";
-  String offlineCount = "0";
-  String onlineCount = "0";
+  String cashcount ="0";
+  String onlinecount = "0";
+  String offlineamt = "0";
+  String onlineamt = "0";
   String totalamout = "0";
   final DashboardService dashboardService = DashboardService();
   late VoidCallback dashboardListener;
+  bool isDashboardExpanded = true;
+  String? username="";
 
   @override
   void initState() {
@@ -1517,6 +1522,14 @@ class _RegisterScreenState extends State<Registrationscreen> {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
+      textCapitalization: TextCapitalization.characters,
+      maxLength: 10,
+      // 2. Intercepts any entry (pasted text, hardware keyboard, etc.) and transforms it to uppercase
+      inputFormatters: [
+        TextInputFormatter.withFunction((oldValue, newValue) {
+          return newValue.copyWith(text: newValue.text.toUpperCase());
+        }),
+      ],
       style: const TextStyle(color: Color(0xFF1E293B), fontWeight: FontWeight.w500),
       decoration: InputDecoration(
         filled: true,
@@ -1830,6 +1843,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
   @override
   Widget build(BuildContext context) {
+    String location = SessionManager().locationName.toString();
     return Scaffold(
       backgroundColor: const Color(0xFFF1F5F9), // Light background foundation
       appBar: AppBar(
@@ -1847,7 +1861,6 @@ class _RegisterScreenState extends State<Registrationscreen> {
         actions: [
 
           IconButton(
-
             icon: const Icon(
               Icons.logout_rounded,
               color: Colors.white,
@@ -1948,9 +1961,6 @@ class _RegisterScreenState extends State<Registrationscreen> {
       ),
       body: Stack(
         children: [
-          // ==========================================
-          // TOP BACKGROUND SEGMENT (Primary Color Square with rounded corners)
-          // ==========================================
           Container(
             height: 250,
             width: double.infinity,
@@ -1962,105 +1972,18 @@ class _RegisterScreenState extends State<Registrationscreen> {
               ),
             ),
           ),
-
-          // ==========================================
-          // ENHANCED UI FORM CONTAINER
-          // ==========================================
           SafeArea(
             child: SingleChildScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
                     height: MediaQuery.of(context).size.height * 0.04,
                   ),
-                  const SizedBox(height: 15),
 
-// ==========================================
-// DASHBOARD STATS BOXES
-// ==========================================
-
-                  // GridView.count(
-                  //
-                  //   shrinkWrap: true,
-                  //   physics: const NeverScrollableScrollPhysics(),
-                  //
-                  //   crossAxisCount: 2,
-                  //
-                  //   crossAxisSpacing: 12,
-                  //   mainAxisSpacing: 12,
-                  //   childAspectRatio: 1.45,
-                  //   children: [
-                  //     buildDashboardCard(
-                  //       title: "Total Count",
-                  //       count: totalCount.toString(),
-                  //       icon: Icons.dashboard_rounded,
-                  //       color: const Color(0xFF2563EB),
-                  //     ),
-                  //
-                  //     buildDashboardCard(
-                  //       title: "Cash",
-                  //       count: offlineCount.toString(),
-                  //       icon: Icons.cloud_off_rounded,
-                  //       color: const Color(0xFFF59E0B),
-                  //     ),
-                  //
-                  //     buildDashboardCard(
-                  //       title: "Online",
-                  //       count: onlineCount.toString(),
-                  //       icon: Icons.cloud_done_rounded,
-                  //       color: const Color(0xFF10B981),
-                  //     ),
-                  //
-                  //     buildDashboardCard(
-                  //       title: "Total Amount",
-                  //       count: totalamout.toString(),
-                  //       icon: Icons.app_registration_rounded,
-                  //       color: const Color(0xFF7C3AED),
-                  //     ),
-                  //
-                  //     ValueListenableBuilder<int>(
-                  //
-                  //       valueListenable:
-                  //       SyncManager.pendingCountNotifier,
-                  //
-                  //       builder: (context, count, _) {
-                  //
-                  //         return ValueListenableBuilder<bool>(
-                  //
-                  //           valueListenable:
-                  //           SyncManager.syncingNotifier,
-                  //
-                  //           builder: (context, syncing, _) {
-                  //
-                  //             return buildDashboardCard(
-                  //
-                  //               title:
-                  //               syncing
-                  //                   ? "Syncing..."
-                  //                   : "Offline Data",
-                  //
-                  //               count: count.toString(),
-                  //
-                  //               icon:
-                  //               syncing
-                  //                   ? Icons.sync_rounded
-                  //                   : Icons.cloud_off_rounded,
-                  //
-                  //               color:
-                  //               count == 0
-                  //                   ? Colors.green
-                  //                   : Colors.orange,
-                  //             );
-                  //           },
-                  //         );
-                  //       },
-                  //     ),
-                  //   ],
-                  // ),
-                  GridView.builder(
+             /*     GridView.builder(
 
                     shrinkWrap: true,
 
@@ -2191,8 +2114,863 @@ class _RegisterScreenState extends State<Registrationscreen> {
                         color: const Color(0xFF7C3AED),
                       );
                     },
-                  ),
+                  ),*/
+                /*  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: Colors.grey.shade200, width: 1),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // ======================================
+                        // EXPANDABLE HEADER
+                        // ======================================
+                        InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {
+                            setState(() {
+                              isDashboardExpanded = !isDashboardExpanded;
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: MyColors.primaryColor.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.dashboard_rounded,
+                                    color: MyColors.primaryColor,
+                                    size: 18,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    "Dashboard: $username - $location",
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: darkText,
+                                    ),
+                                  ),
+                                ),
+                                AnimatedRotation(
+                                  turns: isDashboardExpanded ? 0.5 : 0,
+                                  duration: const Duration(milliseconds: 250),
+                                  child: Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 24,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
 
+                        // ======================================
+                        // EXPANDABLE CONTENT (Restructured Layout)
+                        // ======================================
+                        AnimatedCrossFade(
+                          firstChild: const SizedBox(),
+                          secondChild: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                            child: Column(
+                              children: [
+                                // FIRST ROW: Cash, Online, and Amount
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: buildDashboardCard(
+                                        title: "Cash",
+                                        count: offlineamt,
+                                        icon: Icons.currency_rupee_rounded,
+                                        color: const Color(0xFFF59E0B),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: buildDashboardCard(
+                                        title: "Online",
+                                        count: onlineamt,
+                                        icon: Icons.cloud_done_rounded,
+                                        color: const Color(0xFF10B981),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: buildDashboardCard(
+                                        title: "Amount",
+                                        count: totalamout,
+                                        icon: Icons.account_balance_wallet_rounded,
+                                        color: const Color(0xFF7C3AED),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+
+                                // SECOND ROW: Offline (Sync Status) and Total (Rectangular Block)
+                                Row(
+                                  children: [
+                                    // Offline/Syncing Box (Takes up 1 part of the width)
+                                    Expanded(
+                                      flex: 1,
+                                      child: ValueListenableBuilder<int>(
+                                        valueListenable: SyncManager.pendingCountNotifier,
+                                        builder: (context, count, _) {
+                                          return ValueListenableBuilder<bool>(
+                                            valueListenable: SyncManager.syncingNotifier,
+                                            builder: (context, syncing, _) {
+                                              return buildDashboardCard(
+                                                title: syncing ? "Syncing" : "Offline",
+                                                count: count.toString(),
+                                                icon: syncing ? Icons.sync_rounded : Icons.cloud_off_rounded,
+                                                color: count == 0 ? Colors.green : Colors.orange,
+                                              );
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+
+                                    // Total Rectangular Box (Takes up 2 parts of the width to make it a rectangle)
+                                    Expanded(
+                                      flex: 2,
+                                      child: Container(
+                                        height: 76, // Matches standard professional heights of your other custom cards
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.shade50,
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: Colors.grey.shade100),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            // Left side of Total Box: Icon and Main Label/Count
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Container(
+                                                        padding: const EdgeInsets.all(4),
+                                                        decoration: BoxDecoration(
+                                                          color: const Color(0xFF2563EB).withOpacity(0.1),
+                                                          borderRadius: BorderRadius.circular(6),
+                                                        ),
+                                                        child: const Icon(
+                                                          Icons.dashboard_rounded,
+                                                          size: 14,
+                                                          color: Color(0xFF2563EB),
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 6),
+                                                      Text(
+                                                        "Total",
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.w600,
+                                                          color: darkText,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 4),
+                                                  Text(
+                                                    totalCount,
+                                                    style: const TextStyle(
+                                                      fontSize: 18,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: Color(0xFF2563EB),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            const SizedBox(width: 8),
+
+                                            // Right side of Total Box: Bigger Cash and Online breakdowns
+                                            Expanded(
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFFF59E0B).withOpacity(0.08),
+                                                        borderRadius: BorderRadius.circular(6),
+                                                      ),
+                                                      child: Column(
+                                                        mainAxisAlignment: MainAxisAlignment.center,
+                                                        children: [
+                                                          Text(
+                                                            cashcount,
+                                                            style: const TextStyle(
+                                                              fontWeight: FontWeight.bold,
+                                                              fontSize: 13, // Increased font size
+                                                              color: Color(0xFFF59E0B),
+                                                            ),
+                                                          ),
+                                                          const Text(
+                                                            "Cash",
+                                                            style: TextStyle(
+                                                              fontSize: 10, // Increased font size
+                                                              fontWeight: FontWeight.w600,
+                                                              color: Colors.black54,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 6),
+                                                  Expanded(
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                                      decoration: BoxDecoration(
+                                                        color: const Color(0xFF10B981).withOpacity(0.08),
+                                                        borderRadius: BorderRadius.circular(6),
+                                                      ),
+                                                      child: Column(
+                                                        mainAxisAlignment: MainAxisAlignment.center,
+                                                        children: [
+                                                          Text(
+                                                            onlinecount,
+                                                            style: const TextStyle(
+                                                              fontWeight: FontWeight.bold,
+                                                              fontSize: 13, // Increased font size
+                                                              color: Color(0xFF10B981),
+                                                            ),
+                                                          ),
+                                                          const Text(
+                                                            "Online",
+                                                            style: TextStyle(
+                                                              fontSize: 10, // Increased font size
+                                                              fontWeight: FontWeight.w600,
+                                                              color: Colors.black54,
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          crossFadeState: isDashboardExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                          duration: const Duration(milliseconds: 250),
+                        ),
+                      ],
+                    ),
+                  ),*/
+                  // Container(
+                  //   decoration: BoxDecoration(
+                  //     color: Colors.white,
+                  //     borderRadius: BorderRadius.circular(14),
+                  //     border: Border.all(color: Colors.grey.shade200, width: 1),
+                  //     boxShadow: [
+                  //       BoxShadow(
+                  //         color: Colors.black.withOpacity(0.03),
+                  //         blurRadius: 10,
+                  //         offset: const Offset(0, 2),
+                  //       ),
+                  //     ],
+                  //   ),
+                  //   child: Column(
+                  //     mainAxisSize: MainAxisSize.min,
+                  //     children: [
+                  //       // ======================================
+                  //       // EXPANDABLE HEADER
+                  //       // ======================================
+                  //       InkWell(
+                  //         borderRadius: BorderRadius.circular(14),
+                  //         onTap: () {
+                  //           setState(() {
+                  //             isDashboardExpanded = !isDashboardExpanded;
+                  //           });
+                  //         },
+                  //         child: Padding(
+                  //           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  //           child: Row(
+                  //             children: [
+                  //               Container(
+                  //                 padding: const EdgeInsets.all(6),
+                  //                 decoration: BoxDecoration(
+                  //                   color: MyColors.primaryColor.withOpacity(0.08),
+                  //                   borderRadius: BorderRadius.circular(10),
+                  //                 ),
+                  //                 child: Icon(
+                  //                   Icons.dashboard_rounded,
+                  //                   color: MyColors.primaryColor,
+                  //                   size: 18,
+                  //                 ),
+                  //               ),
+                  //               const SizedBox(width: 12),
+                  //               Expanded(
+                  //                 child: Text(
+                  //                   "Dashboard: $username - $location",
+                  //                   style: TextStyle(
+                  //                     fontSize: 15,
+                  //                     fontWeight: FontWeight.w600,
+                  //                     color: darkText,
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //               AnimatedRotation(
+                  //                 turns: isDashboardExpanded ? 0.5 : 0,
+                  //                 duration: const Duration(milliseconds: 250),
+                  //                 child: Icon(
+                  //                   Icons.keyboard_arrow_down_rounded,
+                  //                   size: 24,
+                  //                   color: Colors.grey.shade600,
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //       ),
+                  //
+                  //       // ======================================
+                  //       // EXPANDABLE CONTENT
+                  //       // ======================================
+                  //       AnimatedCrossFade(
+                  //         firstChild: const SizedBox(),
+                  //         secondChild: Padding(
+                  //           padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                  //           child: Column(
+                  //             children: [
+                  //               // FIRST ROW: Amount, Cash, Online/UPI
+                  //               Row(
+                  //                 children: [
+                  //                   Expanded(
+                  //                     child: buildDashboardCard(
+                  //                       title: "Total Amount",
+                  //                       count: totalamout,
+                  //                       icon: Icons.account_balance_wallet_rounded,
+                  //                       color: const Color(0xFF7C3AED),
+                  //                     ),
+                  //                   ),
+                  //                   const SizedBox(width: 8),
+                  //                   Expanded(
+                  //                     child: buildDashboardCard(
+                  //                       title: "Cash",
+                  //                       count: offlineamt,
+                  //                       icon: Icons.currency_rupee_rounded,
+                  //                       color: const Color(0xFFF59E0B),
+                  //                     ),
+                  //                   ),
+                  //                   const SizedBox(width: 8),
+                  //                   Expanded(
+                  //                     child: buildDashboardCard(
+                  //                       title: "UPI",
+                  //                       count: onlineamt,
+                  //                       icon: Icons.cloud_done_rounded,
+                  //                       color: const Color(0xFF10B981),
+                  //                     ),
+                  //                   ),
+                  //                 ],
+                  //               ),
+                  //               const SizedBox(height: 8),
+                  //
+                  //               // SECOND ROW: Total Block (Perfectly aligned to columns above)
+                  //               Container(
+                  //                 height: 76,
+                  //                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  //                 decoration: BoxDecoration(
+                  //                   color: Colors.grey.shade50,
+                  //                   borderRadius: BorderRadius.circular(10),
+                  //                   border: Border.all(color: Colors.grey.shade100),
+                  //                 ),
+                  //                 child: Row(
+                  //                   children: [
+                  //                     // Aligns under "Amount" column
+                  //                     Expanded(
+                  //                       child: Column(
+                  //                         crossAxisAlignment: CrossAxisAlignment.start,
+                  //                         mainAxisAlignment: MainAxisAlignment.center,
+                  //                         children: [
+                  //                           Row(
+                  //                             children: [
+                  //                               Container(
+                  //                                 padding: const EdgeInsets.all(4),
+                  //                                 decoration: BoxDecoration(
+                  //                                   color: const Color(0xFF2563EB).withOpacity(0.1),
+                  //                                   borderRadius: BorderRadius.circular(6),
+                  //                                 ),
+                  //                                 child: const Icon(
+                  //                                   Icons.dashboard_rounded,
+                  //                                   size: 14,
+                  //                                   color: Color(0xFF2563EB),
+                  //                                 ),
+                  //                               ),
+                  //                               const SizedBox(width: 6),
+                  //                               Text(
+                  //                                 "Total ",
+                  //                                 style: TextStyle(
+                  //                                   fontSize: 12,
+                  //                                   fontWeight: FontWeight.w600,
+                  //                                   color: darkText,
+                  //                                 ),
+                  //                               ),
+                  //                             ],
+                  //                           ),
+                  //                           const SizedBox(height: 4),
+                  //                           Text(
+                  //                             totalCount,
+                  //                             style: const TextStyle(
+                  //                               fontSize: 18,
+                  //                               fontWeight: FontWeight.bold,
+                  //                               color: Color(0xFF2563EB),
+                  //                             ),
+                  //                           ),
+                  //                         ],
+                  //                       ),
+                  //                     ),
+                  //                     const SizedBox(width: 8),
+                  //
+                  //                     // Aligns precisely under "Cash" column
+                  //                     Expanded(
+                  //                       child: Container(
+                  //                         padding: const EdgeInsets.symmetric(vertical: 6),
+                  //                         decoration: BoxDecoration(
+                  //                           color: const Color(0xFFF59E0B).withOpacity(0.08),
+                  //                           borderRadius: BorderRadius.circular(6),
+                  //                         ),
+                  //                         child: Column(
+                  //                           mainAxisAlignment: MainAxisAlignment.center,
+                  //                           children: [
+                  //                             Text(
+                  //                               cashcount,
+                  //                               style: const TextStyle(
+                  //                                 fontWeight: FontWeight.bold,
+                  //                                 fontSize: 13,
+                  //                                 color: Color(0xFFF59E0B),
+                  //                               ),
+                  //                             ),
+                  //                             const Text(
+                  //                               "Cash",
+                  //                               style: TextStyle(
+                  //                                 fontSize: 10,
+                  //                                 fontWeight: FontWeight.w600,
+                  //                                 color: Colors.black54,
+                  //                               ),
+                  //                             ),
+                  //                           ],
+                  //                         ),
+                  //                       ),
+                  //                     ),
+                  //                     const SizedBox(width: 8),
+                  //
+                  //                     // Aligns precisely under "Online" column
+                  //                     Expanded(
+                  //                       child: Container(
+                  //                         padding: const EdgeInsets.symmetric(vertical: 6),
+                  //                         decoration: BoxDecoration(
+                  //                           color: const Color(0xFF10B981).withOpacity(0.08),
+                  //                           borderRadius: BorderRadius.circular(6),
+                  //                         ),
+                  //                         child: Column(
+                  //                           mainAxisAlignment: MainAxisAlignment.center,
+                  //                           children: [
+                  //                             Text(
+                  //                               onlinecount,
+                  //                               style: const TextStyle(
+                  //                                 fontWeight: FontWeight.bold,
+                  //                                 fontSize: 13,
+                  //                                 color: Color(0xFF10B981),
+                  //                               ),
+                  //                             ),
+                  //                             const Text(
+                  //                               "Online",
+                  //                               style: TextStyle(
+                  //                                 fontSize: 10,
+                  //                                 fontWeight: FontWeight.w600,
+                  //                                 color: Colors.black54,
+                  //                               ),
+                  //                             ),
+                  //                           ],
+                  //                         ),
+                  //                       ),
+                  //                     ),
+                  //                   ],
+                  //                 ),
+                  //               ),
+                  //
+                  //               // THIRD ROW: Conditional Sync/Offline Status (Shows only if count >= 1)
+                  //               ValueListenableBuilder<int>(
+                  //                 valueListenable: SyncManager.pendingCountNotifier,
+                  //                 builder: (context, count, _) {
+                  //                   if (count < 1) return const SizedBox.shrink(); // Hides completely when 0
+                  //
+                  //                   return Padding(
+                  //                     padding: const EdgeInsets.only(top: 8.0),
+                  //                     child: ValueListenableBuilder<bool>(
+                  //                       valueListenable: SyncManager.syncingNotifier,
+                  //                       builder: (context, syncing, _) {
+                  //                         return SizedBox(
+                  //                           width: double.infinity, // Spans clean horizontally
+                  //                           child: buildDashboardCard(
+                  //                             title: syncing ? "Syncing" : "Offline",
+                  //                             count: count.toString(),
+                  //                             icon: syncing ? Icons.sync_rounded : Icons.cloud_off_rounded,
+                  //                             color: Colors.orange,
+                  //                           ),
+                  //                         );
+                  //                       },
+                  //                     ),
+                  //                   );
+                  //                 },
+                  //               ),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //         crossFadeState: isDashboardExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                  //         duration: const Duration(milliseconds: 250),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.03),
+                          blurRadius: 10,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // ======================================
+                        // EXPANDABLE HEADER
+                        // ======================================
+                        InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: () {
+                            setState(() {
+                              isDashboardExpanded = !isDashboardExpanded;
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: MyColors.primaryColor.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Icon(
+                                    Icons.dashboard_rounded,
+                                    color: MyColors.primaryColor,
+                                    size: 18,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    "Dashboard: $username - $location",
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                      color: darkText,
+                                    ),
+                                  ),
+                                ),
+                                AnimatedRotation(
+                                  turns: isDashboardExpanded ? 0.5 : 0,
+                                  duration: const Duration(milliseconds: 250),
+                                  child: Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 24,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // ======================================
+                        // EXPANDABLE CONTENT (Tabular Form Layout)
+                        // ======================================
+                        AnimatedCrossFade(
+                          firstChild: const SizedBox(),
+                          secondChild: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                            child: Column(
+                              children: [
+                                // FIRST ROW: Total (Count), Cash (Count), UPI (Count)
+                                Row(
+                                  children: [
+                                    // Column 1: Total Count (Blue theme)
+                                    Expanded(
+                                      child: Container(
+                                        height: 76,
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey.shade50,
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.center,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                // Container(
+                                                //   padding: const EdgeInsets.all(4),
+                                                //   decoration: BoxDecoration(
+                                                //     color: const Color(0xFF2563EB).withOpacity(0.1),
+                                                //     borderRadius: BorderRadius.circular(6),
+                                                //   ),
+                                                //   child: const Icon(Icons.dashboard_rounded, size: 14, color: Color(0xFF2563EB)),
+                                                //),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  "Total Count",
+                                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: darkText),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              totalCount,
+                                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+
+                                    // Column 2: Cash Count (Orange theme)
+                                    Expanded(
+                                      child: Container(
+                                        height: 76,
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF59E0B).withOpacity(0.08),
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Text(
+                                              "Cash",
+                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+                                            ),
+                                            Text(
+                                              cashcount,
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFFF59E0B)),
+                                            ),
+                                            const SizedBox(height: 2),
+
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+
+                                    // Column 3: UPI/Online Count (Green theme)
+                                    Expanded(
+                                      child: Container(
+                                        height: 76,
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF10B981).withOpacity(0.08),
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Text(
+                                              "Online",
+                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+                                            ),
+                                            Text(
+                                              onlinecount,
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF10B981)),
+                                            ),
+                                            const SizedBox(height: 2),
+
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+
+                                // SECOND ROW: Total Amount, Cash Amount, UPI Amount (Matching Styles and Borders)
+                                Row(
+                                  children: [
+                                    // Column 1: Total Amount (Blue Theme Background & Grey Border)
+                                    Expanded(
+                                      child: Container(
+                                        height: 76,
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF2563EB).withOpacity(0.05), // Blue tint matching row 1
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE2E8F0)), // Grey border added
+                                        ),
+                                        child: Column(
+                                          //crossAxisAlignment: CrossAxisAlignment.start,
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                //const Icon(Icons.account_balance_wallet_rounded, size: 14, color: Color(0xFF2563EB)),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  "Total Amount",
+                                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: darkText),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Text(
+                                              totalamout,
+                                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF2563EB)),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+
+                                    // Column 2: Cash Amount (Orange Theme Background & Grey Border)
+                                    Expanded(
+                                      child: Container(
+                                        height: 76,
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF59E0B).withOpacity(0.08), // Orange tint matching row 1
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE2E8F0)), // Grey border added
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Text(
+                                              "Cash Amt",
+                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+                                            ),
+                                            Text(
+                                              offlineamt,
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFFF59E0B)),
+                                            ),
+                                            const SizedBox(height: 2),
+
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+
+                                    // Column 3: UPI Amount (Green Theme Background & Grey Border)
+                                    Expanded(
+                                      child: Container(
+                                        height: 76,
+                                        padding: const EdgeInsets.symmetric(vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF10B981).withOpacity(0.08), // Green tint matching row 1
+                                          borderRadius: BorderRadius.circular(10),
+                                          border: Border.all(color: const Color(0xFFE2E8F0)), // Grey border added
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            const Text(
+                                              "UPI Amt",
+                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+                                            ),
+                                            Text(
+                                              onlineamt,
+                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF10B981)),
+                                            ),
+                                            const SizedBox(height: 2),
+
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                // THIRD ROW: Conditional Sync/Offline Status (Shows only if count >= 1)
+                                ValueListenableBuilder<int>(
+                                  valueListenable: SyncManager.pendingCountNotifier,
+                                  builder: (context, count, _) {
+                                    if (count < 1) return const SizedBox.shrink();
+
+                                    return Padding(
+                                      padding: const EdgeInsets.only(top: 8.0),
+                                      child: ValueListenableBuilder<bool>(
+                                        valueListenable: SyncManager.syncingNotifier,
+                                        builder: (context, syncing, _) {
+                                          return SizedBox(
+                                            width: double.infinity,
+                                            child: buildDashboardCard(
+                                              title: syncing ? "Syncing" : "Offline",
+                                              count: count.toString(),
+                                              icon: syncing ? Icons.sync_rounded : Icons.cloud_off_rounded,
+                                              color: Colors.orange,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                          ),
+                          crossFadeState: isDashboardExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                          duration: const Duration(milliseconds: 250),
+                        ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 20),
                   // Floating Interactive Content Dashboard Card
                   Card(
@@ -2223,6 +3001,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
                             hint: "Vehicle Registration Number",
                             icon: Icons.directions_car_outlined,
                             controller: vehicleController,
+
                           ),
                           const SizedBox(height: 16),
                           buildTextField(
@@ -2230,6 +3009,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
                             icon: Icons.phone_outlined,
                             controller: mobileController,
                             keyboardType: TextInputType.phone,
+
                           ),
 
                           // Dynamic QR segment integration logic
@@ -2458,7 +3238,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
     try {
 
-      String? username = await SessionManager().getUsername();
+       username = await SessionManager().getUsername();
 
       final result =
       await dashboardService.getDashboardDetails(
@@ -2472,11 +3252,11 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
         setState(() {
 
+          cashcount = data.cascnt;
+          onlinecount = data.onlinecnt;
           totalCount = data.TotalCnt;
-
-          offlineCount = data.CashAmt;
-          onlineCount = data.onlineamt;
-
+          offlineamt = data.CashAmt;
+          onlineamt = data.onlineamt;
           totalamout = data.totalamt;
 
         });

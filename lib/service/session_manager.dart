@@ -20,6 +20,7 @@ class SessionManager {
 
   static const String locationIdKey = "location_id";
   static const String locationNameKey = "location_name";
+  static const String usernamekey = "user_name";
 
 
   Future<void> saveLocation({
@@ -40,6 +41,9 @@ class SessionManager {
 
   String get locationName {
     return _preferences.getString(locationNameKey) ?? "";
+  }
+  String get userName{
+    return _preferences.getString(usernamekey) ?? "";
   }
 
   // =========================================

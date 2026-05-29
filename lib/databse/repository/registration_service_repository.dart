@@ -7,6 +7,7 @@ import 'package:mine_tags/model/registration_model.dart';
 import 'package:mine_tags/model/registration_service.dart';
 import 'package:mine_tags/service/network_helper.dart';
 import 'package:mine_tags/service/sms_service.dart';
+import 'package:mine_tags/service/whatsapp_message_service.dart';
 
 
 
@@ -45,10 +46,14 @@ class VehicleRegistrationRepository {
 
           if (model.transactionID == "CASH") {
 
-            await SmsService.sendConfirmationSMS(
-
+            // await SmsService.sendConfirmationSMS(
+            //
+            //   mobileNo: model.mobileNo,
+            //
+            //   vehicleNo: model.vehicleNo,
+            // );
+            await WhatsAppService.sendWhatsAppMessage(
               mobileNo: model.mobileNo,
-
               vehicleNo: model.vehicleNo,
             );
           }

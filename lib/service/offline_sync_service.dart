@@ -2,6 +2,7 @@ import 'package:mine_tags/databse/qlite_service/registration_sqlite.dart';
 import 'package:mine_tags/model/registration_service.dart';
 import 'package:mine_tags/service/network_helper.dart';
 import 'package:mine_tags/service/sms_service.dart';
+import 'package:mine_tags/service/whatsapp_message_service.dart';
 
 class OfflineSyncService {
 
@@ -59,7 +60,11 @@ class OfflineSyncService {
           print("SYNC SUCCESS");
           if (item.transactionID == "CASH") {
 
-            await SmsService.sendConfirmationSMS(
+            // await SmsService.sendConfirmationSMS(
+            //   mobileNo: item.mobileNo,
+            //   vehicleNo: item.vehicleNo,
+            // );
+            await WhatsAppService.sendWhatsAppMessage(
               mobileNo: item.mobileNo,
               vehicleNo: item.vehicleNo,
             );

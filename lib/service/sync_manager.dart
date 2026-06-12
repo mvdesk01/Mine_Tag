@@ -27,6 +27,7 @@ class SyncManager {
 
     final localService = VehicleRegistrationLocalService();
 
+
     final pendingList = await localService.getPendingRegistrations();
 
     pendingCountNotifier.value = pendingList.length;
@@ -49,8 +50,7 @@ class SyncManager {
 
     try {
 
-      await OfflineSyncService
-          .syncPendingData();
+      await OfflineSyncService.syncPendingData();
 
       await refreshPendingCount();
       dashboardRefreshNotifier.value++;
@@ -59,7 +59,8 @@ class SyncManager {
 
       print("SYNC ERROR : $e");
 
-    } finally {
+    }
+    finally {
 
       syncingNotifier.value = false;
     }

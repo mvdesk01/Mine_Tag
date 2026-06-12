@@ -56,6 +56,7 @@ dependencies:
   mockito: ^5.4.4
   build_runner: ^2.4.9
   url_launcher: ^6.3.2
+  external_path: ^2.2.0
 #  flutter_sms: ^3.0.1
   permission_handler: ^11.3.1
 
@@ -88,6 +89,8 @@ flutter:
      - assets/loginbackground.jpeg
      - assets/logo.png
      - assets/companylogoc.jpg
+     - assets/logo1.png
+     - assets/1.png
 
 
   # An image asset can refer to one or more resolution-specific "variants", see

@@ -4,141 +4,14 @@
 
 import 'package:mine_tags/databse/databasehelper.dart';
 import 'package:mine_tags/model/registration_model.dart';
+import 'package:mine_tags/service/log_file_manager.dart';
 import 'package:mine_tags/service/sync_manager.dart';
 import 'package:sqflite/sqflite.dart';
 
-// class VehicleRegistrationLocalService {
-//
-//   // ======================================
-//   // SAVE OFFLINE REGISTRATION
-//   // ======================================
-//
-//   Future<void> saveRegistration(
-//
-//       VehicleRegistrationModel model) async {
-//
-//     final db = await DBHelper.database;
-//
-//     await db.insert(
-//
-//       'vehicle_registration',
-//
-//       model.toMap(),
-//
-//       conflictAlgorithm:
-//       ConflictAlgorithm.replace,
-//     );
-//   }
-//
-//   // ======================================
-//   // GET PENDING REGISTRATIONS
-//   // ======================================
-//
-//   Future<List<VehicleRegistrationModel>>
-//   getPendingRegistrations() async {
-//
-//     final db = await DBHelper.database;
-//
-//     final result = await db.query(
-//       'vehicle_registration',
-//
-//       where: 'syncStatus = ?',
-//       whereArgs: ['P'],
-//     );
-//
-//     return result.map((json) {
-//
-//       return VehicleRegistrationModel(
-//
-//         regID:
-//         json['regID'].toString(),
-//
-//         locationID: json['LocationID'].toString(),
-//
-//         vehicleNo:
-//         json['vehicleNo'].toString(),
-//
-//         mobileNo:
-//         json['mobileNo'].toString(),
-//
-//         tagSerialNo:
-//         json['tagSerialNo'].toString(),
-//
-//         documentID1:
-//         json['documentID1'].toString(),
-//
-//         documentID2:
-//         json['documentID2'].toString(),
-//
-//         documentID3:
-//         json['documentID3'].toString(),
-//
-//         requestMode:
-//         json['requestMode'].toString(),
-//
-//         transactionAmt:
-//         json['transactionAmt'].toString(),
-//
-//         transactionID:
-//         json['transactionID'].toString(),
-//
-//         transactionDate:
-//         json['transactionDate'].toString(),
-//
-//         latitude:
-//         json['latitude'].toString(),
-//
-//         longitude:
-//         json['longitude'].toString(),
-//
-//         status:
-//         json['status'].toString(),
-//
-//         entryBy:
-//         json['entryBy'].toString(),
-//
-//         flag: json['Flag'].toString(),
-//
-//         outMsg:
-//         json['outMsg']?.toString(),
-//       );
-//
-//     }).toList();
-//   }
-//
-//   Future<void> markAsSynced(
-//       String regID) async {
-//
-//     final db = await DBHelper.database;
-//
-//     await db.update(
-//
-//       'vehicle_registration',
-//
-//       {
-//         'syncStatus': 'Y',
-//       },
-//
-//       where: 'regID = ?',
-//
-//       whereArgs: [regID],
-//     );
-//
-//     print(
-//         "REGISTRATION MARKED AS SYNCED");
-//   }
-//
-// }
-
 class VehicleRegistrationLocalService {
 
-  // ======================================
-  // SAVE OFFLINE REGISTRATION
-  // ======================================
 
-  Future<void> saveRegistration(
-
-      VehicleRegistrationModel model) async {
+  Future<void> saveRegistration(VehicleRegistrationModel model) async {
 
     final db = await DBHelper.database;
 
@@ -159,18 +32,19 @@ class VehicleRegistrationLocalService {
       ConflictAlgorithm.replace,
     );
 
-    print(
-        "REGISTRATION SAVED OFFLINE");
-    await SyncManager
-        .refreshPendingCount();
+    print("REGISTRATION SAVED OFFLINE");
+    LogFileManager.writeLog("save vehicle registration sqlite");
+    LogFileManager1.writeLogg("save vehicle registration sqlite");
+
+
+    await SyncManager.refreshPendingCount();
   }
 
   // ======================================
   // GET PENDING REGISTRATIONS
   // ======================================
 
-  Future<List<VehicleRegistrationModel>>
-  getPendingRegistrations() async {
+  Future<List<VehicleRegistrationModel>> getPendingRegistrations() async {
 
     final db = await DBHelper.database;
 
@@ -186,14 +60,14 @@ class VehicleRegistrationLocalService {
       whereArgs: ['P'],
     );
 
-    print(
-        "PENDING COUNT : "
-            "${result.length}");
+    print("PENDING COUNT : ""${result.length}");
+    LogFileManager.writeLog("Pending registration sqlite");
+    LogFileManager1.writeLogg("Pending registration sqlite");
+
 
     return result.map((json) {
 
-      print(
-          "PENDING ITEM : $json");
+      print("PENDING ITEM : $json");
 
       return VehicleRegistrationModel(
         localId: json['localId'] as int?,
@@ -206,6 +80,10 @@ class VehicleRegistrationLocalService {
 
         vehicleNo:
         json['vehicleNo'].toString(),
+
+        engineno: json[''].toString(),
+
+        chaisisno: json[''].toString(),
 
         mobileNo:
         json['mobileNo'].toString(),
@@ -267,11 +145,9 @@ class VehicleRegistrationLocalService {
     Future<void> markAsSynced(int localId) async{
     final db = await DBHelper.database;
 
-    print(
-        "MARKING AS SYNCED");
+    print("MARKING AS SYNCED");
 
-    print(
-        "REG ID : $localId");
+    print("REG ID : $localId");
 
     await db.update(
 
@@ -288,9 +164,27 @@ class VehicleRegistrationLocalService {
       whereArgs: [localId],
     );
 
-    print(
-        "REGISTRATION MARKED AS SYNCED");
-    await SyncManager
-        .refreshPendingCount();
+    print("REGISTRATION MARKED AS SYNCED");
+    LogFileManager.writeLog("Registration marked sync");
+    LogFileManager1.writeLogg("Registration marked sync");
+
+
+    await SyncManager.refreshPendingCount();
+  }
+
+  Future<void> markAsFailed(
+      int localId,
+      ) async {
+
+    final db = await DBHelper.database;
+
+    await db.update(
+      "vehicle_registration",
+      {
+        "syncStatus": "F",
+      },
+      where: "localId=?",
+      whereArgs: [localId],
+    );
   }
 }

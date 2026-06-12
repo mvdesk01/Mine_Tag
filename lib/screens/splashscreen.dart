@@ -247,7 +247,7 @@ class _Splashscreenstate extends State<Splashscreen>{
         decoration: const BoxDecoration(
           image: DecorationImage(
             image: AssetImage(
-              "assets/background.png",
+              "assets/1.png",
             ),
             fit: BoxFit.cover,
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mine_tags/service/log_file_manager.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class QrScannerScreen extends StatelessWidget {
@@ -17,6 +18,8 @@ class QrScannerScreen extends StatelessWidget {
         onDetect: (capture) {
           if (isScanned) return;
           isScanned = true;
+          LogFileManager.writeLog("qrcalled");
+
           // Hardcoded QR value
           String scannedValue = "QR123456789";
 

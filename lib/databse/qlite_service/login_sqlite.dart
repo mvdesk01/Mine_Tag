@@ -1,5 +1,6 @@
 import 'package:mine_tags/databse/databasehelper.dart';
 import 'package:mine_tags/model/login_model.dart';
+import 'package:mine_tags/service/log_file_manager.dart';
 import 'package:sqflite/sqflite.dart';
 
 
@@ -10,11 +11,11 @@ class AuthLocalService {
 
     final db = await DBHelper.database;
 
-    await db.insert(
-      'users',
-      user.toMap(),
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('users', user.toMap(), conflictAlgorithm: ConflictAlgorithm.replace,);
+
+    LogFileManager.writeLog("save user sqlite");
+    LogFileManager1.writeLogg("save user sqlite");
+
   }
 
   Future<UserModel?> loginOffline({
@@ -23,7 +24,6 @@ class AuthLocalService {
   }) async {
 
     final db = await DBHelper.database;
-
     final result = await db.query(
       'users',
 
@@ -40,6 +40,10 @@ class AuthLocalService {
         outMsg: result.first['outMsg'].toString(),
       );
     }
+    LogFileManager.writeLog("loginoffline");
+    LogFileManager1.writeLogg("loginoffline");
+
+
 
     return null;
   }

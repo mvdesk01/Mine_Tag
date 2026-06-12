@@ -12,8 +12,7 @@ class OfflineSyncService {
     print(
         "SYNC SERVICE STARTED");
 
-    bool hasInternet =
-    await NetworkHelper.hasInternet();
+    bool hasInternet = await NetworkHelper.hasInternet();
 
     print(
         "HAS INTERNET : $hasInternet");
@@ -64,10 +63,10 @@ class OfflineSyncService {
             //   mobileNo: item.mobileNo,
             //   vehicleNo: item.vehicleNo,
             // );
-            await WhatsAppService.sendWhatsAppMessage(
-              mobileNo: item.mobileNo,
-              vehicleNo: item.vehicleNo,
-            );
+            // await WhatsAppService.sendWhatsAppMessage(
+            //   mobileNo: item.mobileNo,
+            //   vehicleNo: item.vehicleNo,
+            // );
           }
 
           await localService.markAsSynced(
@@ -81,11 +80,25 @@ class OfflineSyncService {
               "SYNC FAILED RESPONSE NULL");
         }
 
-      } catch (e) {
+      }
+      catch (e) {
 
         print(
             "SYNC FAILED : $e");
+
+        await localService.markAsFailed(
+          item.localId!,
+        );
+
+        continue;
       }
+
+
+
+      // catch (e) {
+      //
+      //   print("SYNC FAILED : $e");
+      // }
     }
 
     print(

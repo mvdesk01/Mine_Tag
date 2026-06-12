@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:mine_tags/api/api_exception.dart';
 import 'package:mine_tags/api/dio_client.dart';
 import 'package:mine_tags/model/login_model.dart';
+import 'package:mine_tags/service/log_file_manager.dart';
 
 
 
@@ -26,12 +27,15 @@ class AuthApiService {
 
       print("LOGIN STATUS : ${response.statusCode}");
       print("LOGIN RESPONSE : ${response.data}");
+      LogFileManager.writeLog("login ${response.statusCode}");
+
 
       if (response.statusCode == 201) {
         final data = response.data;
 
         if (data is List && data.isNotEmpty) {
           final firstItem = data[0];
+          LogFileManager.writeLog("login success");
 
           print("FIRST ITEM : $firstItem");
           // ===================================
@@ -59,6 +63,8 @@ class AuthApiService {
       return null;
 
     } on DioException catch (e) {
+      LogFileManager.writeLog("login diao $e");
+
 
       throw ApiException(
         e.response?.data.toString() ??

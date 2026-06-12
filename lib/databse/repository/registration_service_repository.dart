@@ -6,9 +6,6 @@ import 'package:mine_tags/databse/qlite_service/registration_sqlite.dart';
 import 'package:mine_tags/model/registration_model.dart';
 import 'package:mine_tags/model/registration_service.dart';
 import 'package:mine_tags/service/network_helper.dart';
-import 'package:mine_tags/service/sms_service.dart';
-import 'package:mine_tags/service/whatsapp_message_service.dart';
-
 
 
 class VehicleRegistrationRepository {
@@ -25,8 +22,7 @@ class VehicleRegistrationRepository {
 
   }) async {
 
-    bool hasInternet =
-    await NetworkHelper.hasInternet();
+    bool hasInternet = await NetworkHelper.hasInternet();
 
     // ====================================
     // INTERNET AVAILABLE
@@ -52,14 +48,13 @@ class VehicleRegistrationRepository {
             //
             //   vehicleNo: model.vehicleNo,
             // );
-            await WhatsAppService.sendWhatsAppMessage(
-              mobileNo: model.mobileNo,
-              vehicleNo: model.vehicleNo,
-            );
+            // await WhatsAppService.sendWhatsAppMessage(
+            //   mobileNo: model.mobileNo,
+            //   vehicleNo: model.vehicleNo,
+            // );
           }
 
-          return response.outMsg ??
-              "SUCCESS";
+          return response.outMsg ?? "SUCCESS";
         }
 
         return "FAILED";
@@ -98,6 +93,10 @@ class VehicleRegistrationRepository {
         locationID: model.locationID,
 
         vehicleNo: model.vehicleNo,
+
+        engineno: model.engineno,
+
+        chaisisno: model.chaisisno,
 
         mobileNo: model.mobileNo,
 

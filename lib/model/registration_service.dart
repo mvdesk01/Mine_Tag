@@ -3,144 +3,12 @@
 // ==========================================
 
 import 'package:dio/dio.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:mine_tags/api/api_exception.dart';
 import 'package:mine_tags/api/constant.dart';
 import 'package:mine_tags/api/dio_client.dart';
 import 'package:mine_tags/model/registration_model.dart';
-
-
-
-// class VehicleRegistrationApiService {
-//
-//   final Dio _dio = DioClient().dio;
-//
-//   Future<VehicleRegistrationModel?> registerVehicle({
-//
-//     required VehicleRegistrationModel model,
-//
-//   }) async {
-//
-//     try {
-//
-//       final requestBody = model.toJson();
-//
-//       print(
-//           "================================");
-//
-//       print("REGISTRATION API START");
-//
-//       print(
-//           "================================");
-//
-//
-//       print(
-//           "REQUEST URL : "
-//               "${ApiConstants.baseUrl}"
-//               "${ApiConstants.vehicleRegistration}");
-//
-//       print(
-//           "REQUEST BODY : $requestBody");
-//
-//       final response = await _dio.post(
-//
-//         ApiConstants.vehicleRegistration,
-//
-//         data: model.toJson(),
-//       );
-//
-//
-//     print(
-//     "REGISTRATION STATUS : "
-//     "${response.statusCode}");
-//
-//     print(
-//     "RESPONSE TYPE : "
-//     "${response.data.runtimeType}");
-//
-//     print(
-//     "RESPONSE DATA : "
-//     "${response.data}");
-//
-//     print(
-//     "RESPONSE HEADERS : "
-//     "${response.headers}");
-//
-//
-//     print(
-//           "REGISTRATION STATUS : ${response.statusCode}");
-//
-//       print(
-//           "REGISTRATION RESPONSE : ${response.data}");
-//
-//       // ===================================
-//       // SUCCESS
-//       // ===================================
-//
-//       if (response.statusCode == 201) {
-//
-//         final data = response.data;
-//
-//         if (data['OutMsg'] != null) {
-//
-//           return VehicleRegistrationModel(
-//
-//             regID: model.regID,
-//
-//             vehicleNo: model.vehicleNo,
-//
-//             mobileNo: model.mobileNo,
-//
-//             tagSerialNo: model.tagSerialNo,
-//
-//             documentID1: model.documentID1,
-//
-//             documentID2: model.documentID2,
-//
-//             documentID3: model.documentID3,
-//
-//             requestMode: model.requestMode,
-//
-//             transactionAmt:
-//             model.transactionAmt,
-//
-//             transactionID:
-//             model.transactionID,
-//
-//             transactionDate:
-//             model.transactionDate,
-//
-//             latitude: model.latitude,
-//
-//             longitude: model.longitude,
-//
-//             status: model.status,
-//
-//             entryBy: model.entryBy,
-//
-//             outMsg:
-//             data['OutMsg'].toString(),
-//           );
-//         }
-//       }
-//
-//       return null;
-//
-//     } on DioException catch (e) {
-//
-//       print("REGISTRATION ERROR : ${e.message}");
-//
-//       throw ApiException(
-//
-//         e.response?.data.toString() ??
-//
-//             e.message ??
-//
-//             "Vehicle Registration Failed",
-//       );
-//     }
-//   }
-// }
-
+import 'package:mine_tags/service/log_file_manager.dart';
 
 class VehicleRegistrationApiService {
 
@@ -342,12 +210,15 @@ class VehicleRegistrationApiService {
         // =================================
         // IF API RETURNS LIST
         // =================================
+        LogFileManager.writeLog("registration success");
 
         if (data is List && data.isNotEmpty) {
 
           final firstItem = data[0];
+          LogFileManager.writeLog("first item");
 
           print("FIRST ITEM : $firstItem");
+          //Fluttertoast.showToast(msg: firstItem);
 
           return VehicleRegistrationModel(
 
@@ -355,6 +226,8 @@ class VehicleRegistrationApiService {
             locationID: model.locationID,
 
             vehicleNo: model.vehicleNo,
+            engineno: model.engineno,
+            chaisisno: model.chaisisno,
 
             mobileNo: model.mobileNo,
 
@@ -404,6 +277,8 @@ class VehicleRegistrationApiService {
             locationID: model.locationID,
 
             vehicleNo: model.vehicleNo,
+            engineno: model.engineno,
+            chaisisno: model.chaisisno,
 
             mobileNo: model.mobileNo,
 
@@ -437,8 +312,7 @@ class VehicleRegistrationApiService {
             flag: model.flag,
 
             outMsg:
-            data['OutMsg']
-                ?.toString(),
+            data['OutMsg']?.toString(),
           );
         }
       }
@@ -446,6 +320,8 @@ class VehicleRegistrationApiService {
       return null;
 
     } on DioException catch (e) {
+      LogFileManager.writeLog("registration dioa $e");
+
 
       print(
           "================================");
@@ -475,28 +351,16 @@ class VehicleRegistrationApiService {
       print(
           "================================");
 
-      throw ApiException(
-
-        e.response?.data.toString() ??
-
-            e.message ??
-
-            "Vehicle Registration Failed",
-      );
+      throw ApiException(e.response?.data.toString() ?? e.message ?? "Vehicle Registration Failed",);
 
     } catch (e) {
+    LogFileManager.writeLog("registration catch $e");
 
-      print(
-          "================================");
 
-      print(
-          "NORMAL EXCEPTION : $e");
+    print("NORMAL EXCEPTION : $e");
 
-      print(
-          "================================");
 
-      throw ApiException(
-        e.toString(),
+      throw ApiException(e.toString(),
       );
     }
   }

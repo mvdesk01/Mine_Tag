@@ -11,7 +11,7 @@
     <application
         android:label="mine_tags"
         android:name="${applicationName}"
-        android:icon="@mipmap/logo">
+        android:icon="@mipmap/logo1">
         <activity
             android:name=".MainActivity"
             android:exported="true"

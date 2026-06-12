@@ -783,7 +783,7 @@ class _PaymentscreenState extends State<PaymentScreen> {
         );
       } else {
         Fluttertoast.showToast(
-          msg: "Registration Failed",
+          msg: "Registration Faileddd",
         );
       }
 

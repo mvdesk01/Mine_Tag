@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
-import 'package:mine_tags/screens/registrationscreen.dart';
+import 'package:mine_tags/features/vehicle_registration/presentation/pages/registrationscreen.dart';
 import 'package:mine_tags/service/internet_provider.dart';
 import 'package:mine_tags/service/internet_service.dart';
 import 'package:mine_tags/service/session_manager.dart';

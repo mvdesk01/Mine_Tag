@@ -10,17 +10,10 @@ import 'package:mine_tags/service/network_helper.dart';
 
 class VehicleRegistrationRepository {
 
-  final VehicleRegistrationApiService
-  apiService =
-  VehicleRegistrationApiService();
-
+  final VehicleRegistrationApiService apiService = VehicleRegistrationApiService();
   final VehicleRegistrationLocalService localService = VehicleRegistrationLocalService();
 
-  Future<String> registerVehicle({
-
-    required VehicleRegistrationModel model,
-
-  }) async {
+  Future<String> registerVehicle({required VehicleRegistrationModel model,}) async {
 
     bool hasInternet = await NetworkHelper.hasInternet();
 
@@ -33,10 +26,7 @@ class VehicleRegistrationRepository {
 
       try {
 
-        final response =
-        await apiService.registerVehicle(
-          model: model,
-        );
+        final response = await apiService.registerVehicle(model: model,);
 
         if (response != null) {
 
@@ -78,8 +68,7 @@ class VehicleRegistrationRepository {
     // NO INTERNET
     // ====================================
 
-    print(
-        "NO INTERNET -> SAVING SQLITE");
+    print("NO INTERNET -> SAVING SQLITE");
 
     // await localService.saveRegistration(
     //   model,
@@ -87,25 +76,15 @@ class VehicleRegistrationRepository {
     await localService.saveRegistration(
 
       VehicleRegistrationModel(
-
         regID: model.regID,
-
         locationID: model.locationID,
-
         vehicleNo: model.vehicleNo,
-
         engineno: model.engineno,
-
         chassisno: model.chassisno,
-
         mobileNo: model.mobileNo,
-
         tagSerialNo: model.tagSerialNo,
-
         documentID1: model.documentID1,
-
         documentID2: model.documentID2,
-
         documentID3: model.documentID3,
 
         requestMode: model.requestMode,

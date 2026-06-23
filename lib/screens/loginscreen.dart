@@ -6,7 +6,7 @@ import 'package:mine_tags/databse/repository/location_service_repository.dart';
 import 'package:mine_tags/databse/repository/login_service_repository.dart';
 import 'package:mine_tags/model/location_model.dart';
 import 'package:mine_tags/model/location_service.dart';
-import 'package:mine_tags/screens/registrationscreen.dart';
+import 'package:mine_tags/features/vehicle_registration/presentation/pages/registrationscreen.dart';
 import 'package:mine_tags/service/MyColors.dart';
 import 'package:mine_tags/service/log_file_manager.dart';
 import 'package:mine_tags/service/session_manager.dart';

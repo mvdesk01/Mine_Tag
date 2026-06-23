@@ -226,8 +226,8 @@ class VehicleRegistrationApiService {
             locationID: model.locationID,
 
             vehicleNo: model.vehicleNo,
-            engineno: model.engineno,
-            chaisisno: model.chaisisno,
+              engineno: model.engineno,
+              chassisno: model.chassisno,
 
             mobileNo: model.mobileNo,
 
@@ -278,7 +278,7 @@ class VehicleRegistrationApiService {
 
             vehicleNo: model.vehicleNo,
             engineno: model.engineno,
-            chaisisno: model.chaisisno,
+            chassisno: model.chassisno,
 
             mobileNo: model.mobileNo,
 

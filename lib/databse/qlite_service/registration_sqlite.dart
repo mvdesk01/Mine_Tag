@@ -81,9 +81,9 @@ class VehicleRegistrationLocalService {
         vehicleNo:
         json['vehicleNo'].toString(),
 
-        engineno: json[''].toString(),
+        engineno: json['engineno'].toString(),
 
-        chaisisno: json[''].toString(),
+        chassisno: json['chassisno'].toString(),
 
         mobileNo:
         json['mobileNo'].toString(),

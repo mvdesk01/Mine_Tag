@@ -96,7 +96,7 @@ class VehicleRegistrationRepository {
 
         engineno: model.engineno,
 
-        chaisisno: model.chaisisno,
+        chassisno: model.chassisno,
 
         mobileNo: model.mobileNo,
 

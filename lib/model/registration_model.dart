@@ -10,7 +10,7 @@ class VehicleRegistrationModel {
   final String locationID;
   final String vehicleNo;
   final String engineno;
-  final String chaisisno;
+  final String chassisno;
   final String mobileNo;
   final String tagSerialNo;
 
@@ -41,7 +41,7 @@ class VehicleRegistrationModel {
     required this.locationID,
     required this.vehicleNo,
     required this.engineno,
-    required this.chaisisno,
+    required this.chassisno,
     required this.mobileNo,
     required this.tagSerialNo,
 
@@ -82,7 +82,7 @@ class VehicleRegistrationModel {
 
       engineno: json['EngineNo']?.toString() ?? "",
 
-      chaisisno: json['ChassisNo']?.toString() ?? "",
+      chassisno: json['ChassisNo']?.toString() ?? "",
 
       mobileNo:
       json['MobileNo']?.toString() ?? "",
@@ -140,7 +140,7 @@ class VehicleRegistrationModel {
 
       "VehicleNo": vehicleNo,
       "EngineNo": engineno,
-      "ChassisNo":chaisisno,
+      "ChassisNo":chassisno,
 
       "MobileNo": mobileNo,
 
@@ -183,7 +183,7 @@ class VehicleRegistrationModel {
 
       "vehicleNo": vehicleNo,
       "engineno":engineno,
-      "chaisisno":chaisisno,
+      "chassisno":chassisno,
 
       "mobileNo": mobileNo,
 

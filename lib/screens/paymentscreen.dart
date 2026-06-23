@@ -750,6 +750,8 @@ class _PaymentscreenState extends State<PaymentScreen> {
           regID: "0",
           locationID: locationid,
           vehicleNo: widget.vehicleNo,
+          engineno: "",
+          chassisno: "",
           mobileNo: widget.mobileNo,
           tagSerialNo: widget.tagSerialNo,
           documentID1: widget.documentID1,

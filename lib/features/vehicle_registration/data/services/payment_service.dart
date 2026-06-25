@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:mine_tags/api/constant.dart';
+import 'package:mine_tags/core/constants/constant.dart';
 
-import '../../../../api/dio_client.dart';
+import '../../../../core/network/dio_client.dart';
 import '../models/payment_model.dart';
 
 class PaymentService {
@@ -20,7 +20,7 @@ class PaymentService {
           "VehicleNo": vehicleNo,
           "MobileNo": mobileNo,
           "Amount": "1",
-          "UserId": "1"
+          "UserId": " "
         },
       );
 

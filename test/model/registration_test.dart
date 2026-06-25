@@ -1,10 +1,10 @@
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mine_tags/model/registration_model.dart';
+import 'package:mine_tags/features/vehicle_registration/data/models/registration_model.dart';
 
 void main(){
 
-  test('registration model test', (){
+  test('registration models test', (){
     final json={
       "RegID":"0",
       "LocationID":"2",

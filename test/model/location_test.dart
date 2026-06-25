@@ -3,12 +3,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/find_locale.dart';
 
-import '../../lib/model/location_model.dart';
+import '../../lib/features/auth/data/models/location_model.dart';
 
 void main(){
 
   test(
-    'location model test',(){
+    'location models test',(){
       final json = {
         "LocationID":6,
         "LocationName": "Ranchi",

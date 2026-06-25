@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../lib/model/dashboard_model.dart';
+import '../../lib/features/dashboard/data/models/dashboard_model.dart';
 
 void main() {
 

@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:mine_tags/screens/splashscreen.dart';
-import 'package:mine_tags/service/internet_provider.dart';
-import 'package:mine_tags/service/internet_service.dart';
-import 'package:mine_tags/service/session_manager.dart';
+import 'package:mine_tags/core/presentation/splashscreen.dart';
+import 'package:mine_tags/core/network/internet_provider.dart';
 import 'package:provider/provider.dart';
+
+import 'core/storage/session_manager.dart';
 
 
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();

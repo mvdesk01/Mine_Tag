@@ -6,17 +6,17 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:mine_tags/databse/repository/registration_service_repository.dart';
+import 'package:mine_tags/features/vehicle_registration/data/repositories/vehicle_registration_repository.dart';
 import 'package:mine_tags/features/vehicle_registration/data/repositories/payment_repository.dart';
-import 'package:mine_tags/model/dashboard_service.dart';
-import 'package:mine_tags/model/registration_model.dart';
-import 'package:mine_tags/screens/loginscreen.dart';
-import 'package:mine_tags/screens/qrscanner.dart';
-import 'package:mine_tags/service/MyColors.dart';
-import 'package:mine_tags/service/internet_service.dart';
-import 'package:mine_tags/service/session_manager.dart';
-import 'package:mine_tags/service/sync_manager.dart';
+import 'package:mine_tags/features/dashboard/data/services/dashboard_service.dart';
+import 'package:mine_tags/features/vehicle_registration/data/models/registration_model.dart';
+import 'package:mine_tags/features/auth/presentation/pages/loginscreen.dart';
 
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/network/internet_service.dart';
+import '../../../../core/storage/session_manager.dart';
+import '../../../../core/sync/sync_manager.dart';
 import 'billdesk_webview.dart';
 
 class Registrationscreen extends StatefulWidget {
@@ -284,7 +284,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
         _isLoading = false;
       });
 
-      if (response == null) {
+      if (response == null || response == "FAILED") {
         _showMessage("Unable to create payment order",);
         return;
       }

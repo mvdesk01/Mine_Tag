@@ -2,7 +2,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mine_tags/model/validation_helper.dart';
+import 'package:mine_tags/core/utils/validation_helper.dart';
 
 void main(){
 

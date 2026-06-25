@@ -4,13 +4,13 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mine_tags/model/login_model.dart';
+import 'package:mine_tags/features/auth/data/models/login_model.dart';
 
-import '../../lib/model/location_model.dart';
+import '../../lib/features/auth/data/models/location_model.dart';
 
 void main(){
   test(
-    'login model test',(){
+    'login models test',(){
       final json={
         "UserName":"Testing",
         "Password":"Test@123\$",

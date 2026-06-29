@@ -1,12 +1,12 @@
 class UserEntity {
-  final int userId;
-  final String username;
-  final String outMsg;
+  final String userName;
+  final String password;
+  final String? outMsg;
 
 
   const UserEntity({
-    required this.userId,
-    required this.username,
+    required this.userName,
+    required this.password,
     required this.outMsg
   });
 }

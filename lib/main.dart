@@ -42,30 +42,7 @@ class MyApp extends StatefulWidget {
 
     @override
     void initState() {
-
       super.initState();
-
-      // WidgetsBinding.instance
-      //     .addPostFrameCallback((_) {
-      //
-      //   // ===================================
-      //   // START INTERNET LISTENER
-      //   // ===================================
-      //
-      //   // InternetService()
-      //   //     .startListening(context);
-      //
-      //   // ===================================
-      //   // CHECK INTERNET ON APP START
-      //   // ===================================
-      //
-      //   // InternetService()
-      //   //     .checkInternetAndProceed(
-      //   //     context);
-      //
-      //   print(
-      //       "INTERNET SERVICE STARTED");
-      // });
     }
 
   // This widget is the root of your application.
@@ -76,6 +53,7 @@ class MyApp extends StatefulWidget {
       title: 'Mine_tags',
       theme: ThemeData(brightness: Brightness.light),
       darkTheme: ThemeData(brightness: Brightness.dark),
+      themeMode: ThemeMode.light,
       navigatorKey: appNavigatorKey,
       // themeMode:
       // themeNotifier.isDark ? ThemeMode.dark : ThemeMode.light,

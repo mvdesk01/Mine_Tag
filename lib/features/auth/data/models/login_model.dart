@@ -1,3 +1,5 @@
+import '../../domain/entities/user_entity.dart';
+
 class UserModel {
 
   final String userName;
@@ -10,8 +12,15 @@ class UserModel {
     this.outMsg,
   });
 
-  factory UserModel.fromJson(Map<String, dynamic> json) {
+  UserEntity toEntity() {
+    return UserEntity(
+      userName: userName,
+      password: password,
+      outMsg: outMsg,
+    );
+  }
 
+  factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
       userName: json['UserName'] ?? '',
       password: json['Password'] ?? '',
@@ -20,11 +29,11 @@ class UserModel {
   }
 
   Map<String, dynamic> toMap() {
-
     return {
       'userName': userName,
       'password': password,
       'outMsg': outMsg,
     };
   }
+
 }

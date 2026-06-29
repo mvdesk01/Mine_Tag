@@ -42,7 +42,6 @@ class _BillDeskWebViewState
             },
 
             onWebResourceError: (error) {
-
               debugPrint(
                 "WEBVIEW ERROR : "
                     "${error.errorCode}"
@@ -50,7 +49,6 @@ class _BillDeskWebViewState
               );
 
               if (mounted) {
-
                 ScaffoldMessenger.of(context)
                     .showSnackBar(
                   SnackBar(
@@ -63,19 +61,12 @@ class _BillDeskWebViewState
             },
 
             onNavigationRequest: (request) {
-
-              debugPrint(
-                "NAVIGATION : ${request.url}",
-              );
-
-              if (request.url.contains(
-                  "BilldeskResponse")) {
-
+              debugPrint("NAVIGATION : ${request.url}",);
+              if (request.url.contains("BilldeskResponse")) {
                 Navigator.pop(
                   context,
                   widget.paymentResponse.bdorderid,
                 );
-
                 return NavigationDecision.prevent;
               }
 

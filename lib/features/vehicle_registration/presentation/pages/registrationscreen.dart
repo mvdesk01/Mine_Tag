@@ -11,6 +11,7 @@ import 'package:mine_tags/features/vehicle_registration/data/repositories/paymen
 import 'package:mine_tags/features/dashboard/data/services/dashboard_service.dart';
 import 'package:mine_tags/features/vehicle_registration/data/models/registration_model.dart';
 import 'package:mine_tags/features/auth/presentation/pages/loginscreen.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 
 import '../../../../core/theme/app_colors.dart';
@@ -71,7 +72,8 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
   late VoidCallback _dashboardListener;
   final Color _darkText = const Color(0xFF1E293B);
-
+  String _appVersion = "";
+  String _buildNumber = "";
   // ==========================================
   // LIFECYCLE METHODS
   // ==========================================
@@ -79,6 +81,18 @@ class _RegisterScreenState extends State<Registrationscreen> {
   void initState() {
     super.initState();
     _initializeScreen();
+    _loadAppVersion();
+  }
+
+  Future<void> _loadAppVersion() async {
+    final packageInfo = await PackageInfo.fromPlatform();
+
+    if (!mounted) return;
+
+    setState(() {
+      _appVersion = packageInfo.version;
+      _buildNumber = packageInfo.buildNumber;
+    });
   }
 
   void _initializeScreen() {
@@ -203,6 +217,20 @@ class _RegisterScreenState extends State<Registrationscreen> {
     if (_uploadedImagesCount < 3) {
       _showMessage("Please upload all 3 documentation images");
       return;
+    }
+
+    if(_engineController.text.trim().length < 6){
+      _showMessage("Engine No. should be 6 digits");
+      return;
+    } else if(_engineController.text.isEmpty ){
+      _showMessage("Engine No. should not empty");
+    }
+
+    if(_chassisController.text.trim().length < 6){
+      _showMessage("Chassis No. should be 6 digits");
+      return;
+    } else if(_chassisController.text.isEmpty ){
+      _showMessage("Chassis No. should not empty");
     }
 
     if (_latitude == null) {
@@ -366,7 +394,21 @@ class _RegisterScreenState extends State<Registrationscreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      "Version $_appVersion",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.black45,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                  ),
+                  const SizedBox(height: 10),
+
                   _buildDashboard(),
                   const SizedBox(height: 20),
                   _buildRegistrationForm(),
@@ -506,6 +548,8 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
   Widget _buildRegistrationForm() {
     return Card(
+        color: Colors.white,
+        surfaceTintColor: Colors.white,
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Padding(

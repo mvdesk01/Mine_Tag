@@ -38,7 +38,6 @@ class AuthRepository {
         }
 
         return user;
-
       } catch (e) {
 
         print("API LOGIN FAILED : $e");

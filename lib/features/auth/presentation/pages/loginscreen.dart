@@ -1,11 +1,9 @@
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:mine_tags/features/auth/data/repositories/location_repository.dart';
 import 'package:mine_tags/features/auth/data/repositories/login_repository.dart';
 import 'package:mine_tags/features/auth/data/models/location_model.dart';
-import 'package:mine_tags/features/auth/data/datasources/location_remote_datasource.dart';
 import 'package:mine_tags/features/vehicle_registration/presentation/pages/registrationscreen.dart';
 import 'package:mine_tags/core/utils/log_file_manager.dart';
 
@@ -19,6 +17,7 @@ class LoginScreen extends StatefulWidget{
   State<LoginScreen> createState()=> _LoginScreenState();
 
 }
+
 class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController usernamecontroller = TextEditingController();
   final TextEditingController passwordcontroller = TextEditingController();

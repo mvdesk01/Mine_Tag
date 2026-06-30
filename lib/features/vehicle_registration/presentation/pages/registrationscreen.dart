@@ -296,6 +296,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
   void _paymentToBilldesk() async {
     if (_isLoading) {
+      Fluttertoast.showToast(msg: "PAYMENT ALREADY IN PROGRESS");
       print("PAYMENT ALREADY IN PROGRESS");
       return;
     }

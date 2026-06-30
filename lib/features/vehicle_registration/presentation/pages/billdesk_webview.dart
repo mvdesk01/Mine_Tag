@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:mine_tags/features/vehicle_registration/data/models/payment_model.dart';
@@ -32,47 +31,37 @@ class _BillDeskWebViewState
         JavaScriptMode.unrestricted,
       )
       ..setNavigationDelegate(
-          NavigationDelegate(
-            onPageStarted: (url) {
-              debugPrint("PAGE STARTED : $url");
-            },
+        NavigationDelegate(
+          onPageStarted: (url) {
+            debugPrint(
+              "PAGE STARTED : $url",
+            );
+          },
 
-            onPageFinished: (url) {
-              debugPrint("PAGE FINISHED : $url");
-            },
+          onPageFinished: (url) {
+            debugPrint(
+              "PAGE FINISHED : $url",
+            );
+          },
 
-            onWebResourceError: (error) {
-              debugPrint(
-                "WEBVIEW ERROR : "
-                    "${error.errorCode}"
-                    " ${error.description}",
+          onNavigationRequest: (request) {
+            debugPrint("NAVIGATION : ${request.url}",);
+
+            /// TODO:
+            /// replace with actual callback url
+
+            if (request.url.contains("BilldeskResponse")) {
+              Navigator.pop(
+                context,
+                true,
               );
 
-              if (mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "Payment page failed to load",
-                    ),
-                  ),
-                );
-              }
-            },
+              return NavigationDecision.prevent;
+            }
 
-            onNavigationRequest: (request) {
-              debugPrint("NAVIGATION : ${request.url}",);
-              if (request.url.contains("BilldeskResponse")) {
-                Navigator.pop(
-                  context,
-                  widget.paymentResponse.bdorderid,
-                );
-                return NavigationDecision.prevent;
-              }
-
-              return NavigationDecision.navigate;
-            },
-          )
+            return NavigationDecision.navigate;
+          },
+        ),
       );
 
     _loadBillDeskPage();

@@ -19,7 +19,7 @@ class PaymentService {
         data: {
           "VehicleNo": vehicleNo,
           "MobileNo": mobileNo,
-          "Amount": "1",
+          "Amount": "129.46",
           "UserId": " "
         },
       );

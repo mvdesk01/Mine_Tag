@@ -12,6 +12,7 @@ import 'package:mine_tags/features/dashboard/data/services/dashboard_service.dar
 import 'package:mine_tags/features/vehicle_registration/data/models/registration_model.dart';
 import 'package:mine_tags/features/auth/presentation/pages/loginscreen.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 
 import '../../../../core/theme/app_colors.dart';
@@ -74,6 +75,7 @@ class _RegisterScreenState extends State<Registrationscreen> {
   final Color _darkText = const Color(0xFF1E293B);
   String _appVersion = "";
   String _buildNumber = "";
+  PaymentState _paymentState = PaymentState.idle;
   // ==========================================
   // LIFECYCLE METHODS
   // ==========================================
@@ -246,7 +248,6 @@ class _RegisterScreenState extends State<Registrationscreen> {
     } else {
       _paymentToBilldesk();
     }
-
   }
 
   Future<void> _submitRegistration() async {
@@ -281,10 +282,13 @@ class _RegisterScreenState extends State<Registrationscreen> {
 
       String response = await _repository.registerVehicle(model: model);
       if (response.toLowerCase().contains("success") || response.toLowerCase().contains("registration")) {
+        // await _resetPayment();
         _showSuccessDialog("Registration Completed Successfully");
       } else if (response == "OFFLINE") {
+        // await _resetPayment();
         _showSuccessDialog("Registration saved offline. It will sync automatically when internet is available.");
       } else {
+        // await _resetPayment();   // <-- add this so payment state doesn't get stuck here either
         _showMessage(response);
       }
     } catch (e) {
@@ -295,51 +299,80 @@ class _RegisterScreenState extends State<Registrationscreen> {
   }
 
   void _paymentToBilldesk() async {
-    if (_isLoading) {
-      Fluttertoast.showToast(msg: "PAYMENT ALREADY IN PROGRESS");
-      print("PAYMENT ALREADY IN PROGRESS");
+    if (_paymentState != PaymentState.idle) {
+      _showMessage("Payment already in progress");
       return;
     }
-    print("PAYMENT STARTED");
+
+    _paymentState = PaymentState.creatingOrder;
+
     try {
       setState(() {
         _isLoading = true;
       });
 
       PaymentRepository paymentRepository = PaymentRepository();
-      final response = await paymentRepository.createOrder(_vehicleController.text, _mobileController.text, );
+      final response = await paymentRepository.createOrder(
+        _vehicleController.text,
+        _mobileController.text,
+      );
 
       setState(() {
         _isLoading = false;
       });
 
       if (response == null || response == "FAILED") {
-        _showMessage("Unable to create payment order",);
+        await _resetPayment();
+        _showMessage("Unable to create payment order");
         return;
       }
+
+      await PaymentSession.save(response!.bdorderid);
+      _billdeskTransactionId = response.bdorderid;
+      _paymentState = PaymentState.paymentInProgress;
 
       final result = await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => BillDeskWebView(paymentResponse: response,),
+          builder: (_) => BillDeskWebView(paymentResponse: response),
         ),
       );
 
+      if (!mounted) return;
+
       if (result == true) {
-        _billdeskTransactionId = response.bdorderid;
+        _paymentState = PaymentState.registering;
         await _submitRegistration();
+      } else {
+        await _resetPayment(); // <-- was missing await
       }
-
     } catch (e) {
-
       setState(() {
         _isLoading = false;
       });
-
+      await _resetPayment();
       _showMessage(e.toString());
     }
   }
 
+
+  Future<void> _resetPayment() async {
+
+    _billdeskTransactionId = "";
+
+    _paymentState = PaymentState.idle;
+
+    _isLoading = false;
+
+    await PaymentSession.clear();
+    //
+    // if(mounted){
+    //
+    //   setState((){});
+    //
+    // }
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Registrationscreen()));
+  }
 
   String _formatSerialNumber(String value) {
     value = value.trim();
@@ -384,43 +417,78 @@ class _RegisterScreenState extends State<Registrationscreen> {
   // ==========================================
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
-      appBar: _buildAppBar(),
-      body: Stack(
-        children: [
-          _buildHeaderBackground(),
-          SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      "Version $_appVersion",
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.black45,
-                        fontWeight: FontWeight.w600,
+    return PopScope(
+      canPop: _paymentState == PaymentState.idle,
+
+      onPopInvokedWithResult: (didPop,result) async {
+        if(didPop) return;
+
+        final exit = await showDialog<bool>(context: context, builder:(_){
+            return AlertDialog(
+              title: Text("Cancel Payment?"),
+              content: Text("Payment is still in progress.\n\nDo you really want to cancel?"),
+              actions:[
+                TextButton(
+                  onPressed:(){
+                    Navigator.pop(context, false,);},
+                  child: Text("Continue"),
+                ),
+
+                ElevatedButton(
+                  onPressed:(){
+                    Navigator.pop(context, true,);
+                    },
+                  child: Text("Cancel Payment"),
+                )
+              ],
+            );
+          },
+        );
+        if(exit==true){
+          await _resetPayment();
+          Navigator.pop(context);
+        }
+      },
+
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF1F5F9),
+        appBar: _buildAppBar(),
+        body: Stack(
+          children: [
+            _buildHeaderBackground(),
+            SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 10),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        "Version $_appVersion",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.black45,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+
                     ),
+                    const SizedBox(height: 10),
 
-                  ),
-                  const SizedBox(height: 10),
-
-                  _buildDashboard(),
-                  const SizedBox(height: 20),
-                  _buildRegistrationForm(),
-                  const SizedBox(height: 20),
-                ],
+                    _buildDashboard(),
+                    const SizedBox(height: 20),
+                    _buildRegistrationForm(),
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+
   }
 
   PreferredSizeWidget _buildAppBar() {
@@ -847,5 +915,57 @@ class _RegisterScreenState extends State<Registrationscreen> {
       _images = [null, null, null];
       _showPaymentSection = false;
     });
+  }
+}
+
+
+
+enum PaymentState {
+  idle,
+  creatingOrder,
+  openingGateway,
+  paymentInProgress,
+  verifying,
+  registering,
+  success,
+  failed,
+  cancelled,
+}
+
+
+class PaymentSession {
+
+  static const _orderKey = "pending_order";
+  static const _stateKey = "payment_state";
+
+  static Future<void> save(String orderId) async {
+
+    final pref = await SharedPreferences.getInstance();
+
+    await pref.setString(_orderKey, orderId);
+    await pref.setString(_stateKey, "paymentInProgress");
+  }
+
+  static Future<String?> orderId() async {
+
+    final pref = await SharedPreferences.getInstance();
+
+    return pref.getString(_orderKey);
+  }
+
+  static Future<bool> isPending() async {
+
+    final pref = await SharedPreferences.getInstance();
+
+    return pref.getString(_stateKey) ==
+        "paymentInProgress";
+  }
+
+  static Future<void> clear() async {
+
+    final pref = await SharedPreferences.getInstance();
+
+    await pref.remove(_orderKey);
+    await pref.remove(_stateKey);
   }
 }

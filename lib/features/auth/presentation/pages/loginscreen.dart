@@ -1,14 +1,16 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:mine_tags/features/auth/data/repositories/location_repository.dart';
-import 'package:mine_tags/features/auth/data/repositories/login_repository.dart';
 import 'package:mine_tags/features/auth/data/models/location_model.dart';
 import 'package:mine_tags/features/vehicle_registration/presentation/pages/registrationscreen.dart';
 import 'package:mine_tags/core/utils/log_file_manager.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/storage/session_manager.dart';
+import '../../domain/entities/login_state.dart';
+import '../cubit/login_cubit.dart';
 
 class LoginScreen extends StatefulWidget{
 
@@ -23,7 +25,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final TextEditingController passwordcontroller = TextEditingController();
 
   final LocationRepository _locationRepository = LocationRepository();
-  final AuthRepository _authRepository = AuthRepository();
+  // final AuthRepository _authRepository = AuthRepository();
 
   List<LocationModel> locationList = [];
 
@@ -61,401 +63,482 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          // 1. FULL BACKGROUND IMAGE WITH COMPLEMENTARY TINT OVERLAY
-          Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage("assets/loginbackground.jpeg"), // Change to your local background asset path
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: Container(
-                // Softer overlay gradient making sure input forms stand out clearly
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withOpacity(0.75),
-                      Colors.white.withOpacity(0.85),
-                    ],
-                  ),
-                ),
-              ),
+
+    return BlocConsumer<LoginCubit, LoginState>(
+      listener: (context, state) async {
+
+        if (state is LoginLoading) {
+          // setState(() {
+          //   isLoading = true;
+          // });
+        }
+
+        if (state is LoginFailure) {
+          // setState(() {
+          //   isLoading = false;
+          // });
+
+          Fluttertoast.showToast(msg: state.message,);
+        }
+
+        if (state is LoginSuccess) {
+
+          // setState(() {
+          //   isLoading = false;
+          // });
+
+          await SessionManager().saveLoginSession(
+            username: usernamecontroller.text.trim(),
+            password: passwordcontroller.text.trim(),
+          );
+
+          await SessionManager().saveLocation(
+            locationId: selectedLocation!.locationID,
+            locationName: selectedLocation!.locationName,
+          );
+
+          Fluttertoast.showToast(
+            msg: "Login Successful",
+          );
+
+          if (!context.mounted) return;
+
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => Registrationscreen(),
             ),
-          ),
+          );
+        }
+      },
 
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // DYNAMIC CALCULATION: Fetch the total screen height using MediaQuery
-                final screenHeight = MediaQuery.of(context).size.height;
-
-                return SingleChildScrollView(
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      // Forces the inner column container to stretch to exactly 100% of the screen height
-                      minHeight: constraints.maxHeight,
+      builder: (context, state) {
+        // instead of using manual loading, use state for loading
+        final isLoading = state is LoginLoading;
+        return Scaffold(
+          backgroundColor: Colors.white,
+          body: Stack(
+            children: [
+              // 1. FULL BACKGROUND IMAGE WITH COMPLEMENTARY TINT OVERLAY
+              Positioned.fill(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    image: DecorationImage(
+                      image: AssetImage("assets/loginbackground.jpeg"), // Change to your local background asset path
+                      fit: BoxFit.cover,
                     ),
-                    child: IntrinsicHeight(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // 1. TOP SPACING DYNAMIC RATIO
-                            // Uses a percentage of the actual physical device screen height to push down perfectly
-                            SizedBox(height: screenHeight * 0.05),
-
-                            const Spacer(), // Dynamically balances out remaining upper space
-
-                            // ==========================================
-                            // YOUR CENTURED LOGIN CARD CONTENT BLOCK
-                            // ==========================================
-
-                            // Brand Icon Identity Box
-                            Center(
-                              child: Container(
-                                height: 90,
-                                width: 90,
-                                decoration: BoxDecoration(
-                                  color: MyColors.primaryColor.withOpacity(0.08),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(Icons.lock_person_outlined, size: 42, color: MyColors.primaryColor),
-                              ),
-                            ),
-                            const SizedBox(height: 24),
-
-                            // Welcoming Typography Header Blocks
-                            const Text(
-                              "Welcome",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              "Login to access your dashboard metrics",
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-                            ),
-                            const SizedBox(height: 32),
-
-                            // Username Input Form Module
-                            Text(
-                              "Username",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey.shade800,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            TextField(
-                              controller: usernamecontroller,
-                              style: const TextStyle(color: Color(0xFF1E293B), fontWeight: FontWeight.w500),
-                              decoration: InputDecoration(
-                                hintText: "Enter your username",
-                                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                                prefixIcon: Icon(Icons.person_outline_rounded, color: MyColors.primaryColor, size: 20),
-                                filled: true,
-                                fillColor: const Color(0xFFF8FAFC),
-                                contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide(color: MyColors.primaryColor, width: 1.5),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Password Input Form Module
-                            Text(
-                              "Password",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey.shade800,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            TextField(
-                              controller: passwordcontroller,
-                              obscureText: !isPasswordVisible,
-                              style: const TextStyle(color: Color(0xFF1E293B), fontWeight: FontWeight.w500),
-                              decoration: InputDecoration(
-                                hintText: "Enter your password",
-                                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                                prefixIcon: Icon(Icons.lock_outline_rounded, color: MyColors.primaryColor, size: 20),
-                                suffixIcon: IconButton(
-                                  onPressed: () {
-                                    setState(() {
-                                      isPasswordVisible = !isPasswordVisible;
-                                    });
-                                  },
-                                  icon: Icon(
-                                    isPasswordVisible ? Icons.visibility_rounded : Icons.visibility_off_rounded,
-                                    color: Colors.grey.shade500,
-                                    size: 20,
-                                  ),
-                                ),
-                                filled: true,
-                                fillColor: const Color(0xFFF8FAFC),
-                                contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide(color: MyColors.primaryColor, width: 1.5),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-
-                            // Regional Selection Dropdown Module
-                            Text(
-                              "Assigned Location",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.grey.shade800,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            DropdownButtonFormField<LocationModel>(
-                              value: selectedLocation,
-                              isExpanded: true,
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-                              style: const TextStyle(color: Color(0xFF1E293B), fontSize: 14, fontWeight: FontWeight.w500),
-                              decoration: InputDecoration(
-                                hintText: "Select regional location",
-                                hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
-                                prefixIcon: Icon(Icons.location_on_outlined, color: MyColors.primaryColor, size: 20),
-                                filled: true,
-                                fillColor: const Color(0xFFF8FAFC),
-                                contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: BorderSide(color: MyColors.primaryColor, width: 1.5),
-                                ),
-                              ),
-                              items: locationList.map((location) {
-                                return DropdownMenuItem<LocationModel>(
-                                  value: location,
-                                  child: Text(location.locationName),
-                                );
-                              }).toList(),
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedLocation = value;
-                                });
-                              },
-                            ),
-                            const SizedBox(height: 28),
-
-                            // Submit Button
-                            SizedBox(
-                              height: 50,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: MyColors.primaryColor,
-                                  foregroundColor: Colors.white,
-                                  elevation: 0,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                                onPressed: isLoading ? null : _validation,
-                                child: const Text(
-                                  "LOGIN",
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.2,
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            const Spacer(), // Fills remaining layout space nicely before pinning footer
-                            SizedBox(height: screenHeight * 0.05),
-                            // 3. BRAND FOOTER (Company Name and Logo)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8.0),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        // Brand Footer Logo/Asset Placeholder
-                                        Image.asset(
-                                          'assets/companylogoc.jpg', // Replace with your corporate footer asset
-                                          height: 22,
-                                          errorBuilder: (context, error, stackTrace) {
-                                            // Secondary fallback icon if asset missing on runtime initiation
-                                            return Icon(Icons.business_rounded, color: Colors.grey.shade400, size: 18);
-                                          },
-                                        ),
-                                        const SizedBox(width: 8),
-                                        Text(
-                                          "Mtech Innovation Ltd.", // Replace with actual corporate value
-                                          style: TextStyle(
-                                            color: Colors.grey.shade500,
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w600,
-                                            letterSpacing: 0.5,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 8),
-                                      ],
-                                  ),
-                                  Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        "website: www.mtechinnovations.co.in", // Replace with actual corporate value
-                                        style: TextStyle(
-                                          color: Colors.grey.shade500,
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w600,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ]
-
-                                  )
-                                ],
-                              ),
-
-                            ),
-                          ],
-                        ),
+                  ),
+                  child: Container(
+                    // Softer overlay gradient making sure input forms stand out clearly
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withOpacity(0.75),
+                          Colors.white.withOpacity(0.85),
+                        ],
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-          ),
-
-          // Global Full Screen Loading Intercepting Overlay
-          if (isLoading)
-            Container(
-              color: Colors.black.withOpacity(0.25),
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: CircularProgressIndicator(
-                    color: MyColors.primaryColor,
-                    strokeWidth: 3,
-                  ),
                 ),
               ),
-            ),
-        ],
-      ),
+
+              SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // DYNAMIC CALCULATION: Fetch the total screen height using MediaQuery
+                    final screenHeight = MediaQuery.of(context).size.height;
+
+                    return SingleChildScrollView(
+                      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          // Forces the inner column container to stretch to exactly 100% of the screen height
+                          minHeight: constraints.maxHeight,
+                        ),
+                        child: IntrinsicHeight(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // 1. TOP SPACING DYNAMIC RATIO
+                                // Uses a percentage of the actual physical device screen height to push down perfectly
+                                SizedBox(height: screenHeight * 0.05),
+
+                                const Spacer(), // Dynamically balances out remaining upper space
+
+                                // ==========================================
+                                // YOUR CENTURED LOGIN CARD CONTENT BLOCK
+                                // ==========================================
+
+                                // Brand Icon Identity Box
+                                Center(
+                                  child: Container(
+                                    height: 90,
+                                    width: 90,
+                                    decoration: BoxDecoration(
+                                      color: MyColors.primaryColor.withOpacity(0.08),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(Icons.lock_person_outlined, size: 42, color: MyColors.primaryColor),
+                                  ),
+                                ),
+                                const SizedBox(height: 24),
+
+                                // Welcoming Typography Header Blocks
+                                const Text(
+                                  "Welcome",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Color(0xFF1E293B)),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  "Login to access your dashboard metrics",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+                                ),
+                                const SizedBox(height: 32),
+
+                                // Username Input Form Module
+                                Text(
+                                  "Username",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade800,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                TextField(
+                                  controller: usernamecontroller,
+                                  style: const TextStyle(color: Color(0xFF1E293B), fontWeight: FontWeight.w500),
+                                  decoration: InputDecoration(
+                                    hintText: "Enter your username",
+                                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                                    prefixIcon: Icon(Icons.person_outline_rounded, color: MyColors.primaryColor, size: 20),
+                                    filled: true,
+                                    fillColor: const Color(0xFFF8FAFC),
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(color: MyColors.primaryColor, width: 1.5),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+
+                                // Password Input Form Module
+                                Text(
+                                  "Password",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade800,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                TextField(
+                                  controller: passwordcontroller,
+                                  obscureText: !isPasswordVisible,
+                                  style: const TextStyle(color: Color(0xFF1E293B), fontWeight: FontWeight.w500),
+                                  decoration: InputDecoration(
+                                    hintText: "Enter your password",
+                                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                                    prefixIcon: Icon(Icons.lock_outline_rounded, color: MyColors.primaryColor, size: 20),
+                                    suffixIcon: IconButton(
+                                      onPressed: () {
+                                        setState(() {
+                                          isPasswordVisible = !isPasswordVisible;
+                                        });
+                                      },
+                                      icon: Icon(
+                                        isPasswordVisible ? Icons.visibility_rounded : Icons.visibility_off_rounded,
+                                        color: Colors.grey.shade500,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    filled: true,
+                                    fillColor: const Color(0xFFF8FAFC),
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(color: MyColors.primaryColor, width: 1.5),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+
+                                // Regional Selection Dropdown Module
+                                Text(
+                                  "Assigned Location",
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.grey.shade800,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                DropdownButtonFormField<LocationModel>(
+                                  value: selectedLocation,
+                                  isExpanded: true,
+                                  icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
+                                  style: const TextStyle(color: Color(0xFF1E293B), fontSize: 14, fontWeight: FontWeight.w500),
+                                  decoration: InputDecoration(
+                                    hintText: "Select regional location",
+                                    hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
+                                    prefixIcon: Icon(Icons.location_on_outlined, color: MyColors.primaryColor, size: 20),
+                                    filled: true,
+                                    fillColor: const Color(0xFFF8FAFC),
+                                    contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide(color: MyColors.primaryColor, width: 1.5),
+                                    ),
+                                  ),
+                                  items: locationList.map((location) {
+                                    return DropdownMenuItem<LocationModel>(
+                                      value: location,
+                                      child: Text(location.locationName),
+                                    );
+                                  }).toList(),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      selectedLocation = value;
+                                    });
+                                  },
+                                ),
+                                const SizedBox(height: 28),
+
+                                // Submit Button
+                                SizedBox(
+                                  height: 50,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: MyColors.primaryColor,
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: isLoading ? null : _validation,
+                                    child: const Text(
+                                      "LOGIN",
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.2,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+
+                                const Spacer(), // Fills remaining layout space nicely before pinning footer
+                                SizedBox(height: screenHeight * 0.05),
+                                // 3. BRAND FOOTER (Company Name and Logo)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8.0),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          // Brand Footer Logo/Asset Placeholder
+                                          Image.asset(
+                                            'assets/companylogoc.jpg', // Replace with your corporate footer asset
+                                            height: 22,
+                                            errorBuilder: (context, error, stackTrace) {
+                                              // Secondary fallback icon if asset missing on runtime initiation
+                                              return Icon(Icons.business_rounded, color: Colors.grey.shade400, size: 18);
+                                            },
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Text(
+                                            "Mtech Innovation Ltd.", // Replace with actual corporate value
+                                            style: TextStyle(
+                                              color: Colors.grey.shade500,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w600,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                        ],
+                                      ),
+                                      Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              "website: www.mtechinnovations.co.in", // Replace with actual corporate value
+                                              style: TextStyle(
+                                                color: Colors.grey.shade500,
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w600,
+                                                letterSpacing: 0.5,
+                                              ),
+                                            ),
+                                          ]
+
+                                      )
+                                    ],
+                                  ),
+
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              // Global Full Screen Loading Intercepting Overlay
+              if (isLoading)
+                Container(
+                  color: Colors.black.withOpacity(0.25),
+                  child: Center(
+                    child: Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: CircularProgressIndicator(
+                        color: MyColors.primaryColor,
+                        strokeWidth: 3,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+
+      },
     );
   }
 
   Future<void> _validation() async {
-    String username = usernamecontroller.text.trim();
-    String password = passwordcontroller.text.trim();
+
+    final username = usernamecontroller.text.trim();
+    final password = passwordcontroller.text.trim();
 
     if (username.isEmpty) {
       Fluttertoast.showToast(msg: "Enter Username");
       return;
     }
+
     if (password.isEmpty) {
       Fluttertoast.showToast(msg: "Enter Password");
       return;
     }
+
     if (selectedLocation == null) {
       Fluttertoast.showToast(msg: "Select Location");
       return;
     }
 
-    try {
-      setState(() {
-        isLoading = true;
-      });
-
-      final user = await _authRepository.login(
-        username: username,
-        password: password,
-      );
-
-      if (user == null) {
-        Fluttertoast.showToast(msg: "Invalid Credentials");
-        return;
-      }
-      LogFileManager.writeLog("login $user");
-      LogFileManager1.writeLogg("login$user");
-
-      await SessionManager().saveLoginSession(
-        username: username,
-        password: password,
-      );
-
-      await SessionManager().saveLocation(
-        locationId: selectedLocation!.locationID,
-        locationName: selectedLocation!.locationName,
-      );
-
-      Fluttertoast.showToast(msg: "Login Successful");
-
-      if (!mounted) return;
-
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => Registrationscreen(),
-        ),
-      );
-    } catch (e) {
-      LogFileManager.writeLog("submit login cathc $e");
-      LogFileManager1.writeLogg("submit login cathc $e");
-
-
-      print("LOGIN ERROR : $e");
-      Fluttertoast.showToast(msg: e.toString());
-    } finally {
-      if (mounted) {
-        setState(() {
-          isLoading = false;
-        });
-      }
-    }
+    context.read<LoginCubit>().login(
+      username: username,
+      password: password,
+    );
   }
+
+  // Future<void> _validation() async {
+  //   String username = usernamecontroller.text.trim();
+  //   String password = passwordcontroller.text.trim();
+  //
+  //   if (username.isEmpty) {
+  //     Fluttertoast.showToast(msg: "Enter Username");
+  //     return;
+  //   }
+  //   if (password.isEmpty) {
+  //     Fluttertoast.showToast(msg: "Enter Password");
+  //     return;
+  //   }
+  //   if (selectedLocation == null) {
+  //     Fluttertoast.showToast(msg: "Select Location");
+  //     return;
+  //   }
+  //
+  //   try {
+  //     setState(() {
+  //       isLoading = true;
+  //     });
+  //
+  //     final user = await _authRepository.login(
+  //       username: username,
+  //       password: password,
+  //     );
+  //
+  //     if (user == null) {
+  //       Fluttertoast.showToast(msg: "Invalid Credentials");
+  //       return;
+  //     }
+  //     LogFileManager.writeLog("login $user");
+  //     LogFileManager1.writeLogg("login$user");
+  //
+  //     await SessionManager().saveLoginSession(
+  //       username: username,
+  //       password: password,
+  //     );
+  //
+  //     await SessionManager().saveLocation(
+  //       locationId: selectedLocation!.locationID,
+  //       locationName: selectedLocation!.locationName,
+  //     );
+  //
+  //     Fluttertoast.showToast(msg: "Login Successful");
+  //
+  //     if (!mounted) return;
+  //
+  //     Navigator.pushReplacement(
+  //       context,
+  //       MaterialPageRoute(
+  //         builder: (context) => Registrationscreen(),
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     LogFileManager.writeLog("submit login cathc $e");
+  //     LogFileManager1.writeLogg("submit login cathc $e");
+  //
+  //
+  //     print("LOGIN ERROR : $e");
+  //     Fluttertoast.showToast(msg: e.toString());
+  //   } finally {
+  //     if (mounted) {
+  //       setState(() {
+  //         isLoading = false;
+  //       });
+  //     }
+  //   }
+  // }
 }

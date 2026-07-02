@@ -1,11 +1,17 @@
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:mine_tags/features/vehicle_registration/presentation/pages/registrationscreen.dart';
 import 'package:mine_tags/core/network/internet_provider.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/auth/data/datasources/login_local_datasource.dart';
+import '../../features/auth/data/datasources/login_remote_datasource.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/domain/usecases/login_usecase.dart';
+import '../../features/auth/presentation/cubit/login_cubit.dart';
 import '../../features/auth/presentation/pages/loginscreen.dart';
 import '../network/internet_service.dart';
 import '../storage/session_manager.dart';
@@ -184,7 +190,17 @@ class _Splashscreenstate extends State<Splashscreen>{
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => LoginScreen(),
+          builder: (_) => BlocProvider(
+            create: (_) => LoginCubit(
+      LoginUseCase(
+      AuthRepositoryImpl(
+        authRemoteDataSource: AuthApiService(),
+        authLocalDataSource: AuthLocalService(),
+    ),
+    ),
+    ),
+    child: const LoginScreen(),
+    )
         ),
       );
     }

@@ -25,7 +25,7 @@ class _BillDeskWebViewState
   @override
   void initState() {
     super.initState();
-
+    // _checkPendingPayment();
     controller = WebViewController()
       ..setJavaScriptMode(
         JavaScriptMode.unrestricted,
@@ -141,18 +141,186 @@ class _BillDeskWebViewState
     await controller.loadHtmlString(html);
   }
 
+  // Future<void> _checkPendingPayment() async {
+  //
+  //   if(await PaymentSession.isPending()){
+  //
+  //     final orderId =
+  //     await PaymentSession.orderId();
+  //
+  //     if(!mounted) return;
+  //
+  //     final resume =
+  //     await showDialog<bool>(
+  //
+  //       context: context,
+  //
+  //       builder:(_){
+  //
+  //         return AlertDialog(
+  //
+  //           title: Text(
+  //               "Pending Payment"
+  //           ),
+  //
+  //           content: Text(
+  //
+  //               "A payment is already in progress."
+  //
+  //           ),
+  //
+  //           actions:[
+  //
+  //             TextButton(
+  //
+  //               onPressed:(){
+  //
+  //                 Navigator.pop(
+  //                   context,
+  //                   false,
+  //                 );
+  //
+  //               },
+  //
+  //               child: Text(
+  //                   "Cancel Payment"
+  //               ),
+  //
+  //             ),
+  //
+  //             ElevatedButton(
+  //
+  //               onPressed:(){
+  //
+  //                 Navigator.pop(
+  //                   context,
+  //                   true,
+  //                 );
+  //
+  //               },
+  //
+  //               child: Text(
+  //                   "Resume"
+  //               ),
+  //
+  //             ),
+  //
+  //           ],
+  //
+  //         );
+  //
+  //       },
+  //
+  //     );
+  //
+  //     if(resume==false){
+  //
+  //       await _resetPayment();
+  //
+  //     }
+  //
+  //   }
+  //
+  // }
+
   @override
   Widget build(BuildContext context) {
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          "BillDesk Payment",
+    return PopScope(
+
+      canPop:false,
+
+      onPopInvokedWithResult:
+          (didPop,result) async{
+
+        if(didPop) return;
+
+        final exit =
+        await showDialog<bool>(
+
+          context: context,
+
+          builder:(_){
+
+            return AlertDialog(
+
+              title: Text(
+                  "Cancel Payment?"
+              ),
+
+              content: Text(
+
+                  "Payment has not been completed."
+
+              ),
+
+              actions:[
+
+                TextButton(
+
+                  onPressed:(){
+
+                    Navigator.pop(
+                      context,
+                      false,
+                    );
+
+                  },
+
+                  child: Text(
+                      "Continue"
+                  ),
+
+                ),
+
+                ElevatedButton(
+
+                  onPressed:(){
+
+                    Navigator.pop(
+                      context,
+                      true,
+                    );
+
+                  },
+
+                  child: Text(
+                      "Cancel"
+                  ),
+
+                ),
+
+              ],
+
+            );
+
+          },
+
+        );
+
+        if(exit==true){
+
+          Navigator.pop(
+            context,
+            false,
+          );
+
+        }
+
+      },
+
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            "BillDesk Payment",
+          ),
         ),
-      ),
-      body: WebViewWidget(
-        controller: controller,
-      ),
+        body: WebViewWidget(
+          controller: controller,
+        ),
+      )
     );
+
+
   }
 }
